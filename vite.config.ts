@@ -1,11 +1,22 @@
 import { defineConfig, transformWithOxc } from 'vite';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import angular from '@analogjs/vite-plugin-angular';
 import react from '@vitejs/plugin-react';
 import vue from '@vitejs/plugin-vue';
 
+const require = createRequire(import.meta.url);
+let hasPdfJs = false;
+try {
+  require.resolve('pdfjs-dist/build/pdf.mjs');
+  hasPdfJs = true;
+} catch {
+  // PDF viewing is an optional UI feature; Scheduler does not require it.
+}
+
 export default defineConfig(({ mode }) => ({
   base: './',
+  build: { rollupOptions: { external: hasPdfJs ? [] : [/^pdfjs-dist(?:\/|$)/] } },
   resolve: {
     alias: {
       ...(mode === 'test'
