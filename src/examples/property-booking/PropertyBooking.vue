@@ -3,7 +3,7 @@
     <div class="property-booking-demo__toolbar">
       <button v-rv-control class="rv-btn-solid" aria-label="New booking" title="New booking" :disabled="!state.ready || !state.propertyCount" @click="model.newBooking()"><span class="property-booking-control-icon" aria-hidden="true" v-html="bookingIcons.add"></span></button>
       <div class="property-booking-demo__range">
-        <button v-rv-control class="rv-btn" @click="model.today()"><span class="property-booking-control-icon" aria-hidden="true" v-html="bookingIcons.today"></span>Today</button><button v-rv-control class="rv-btn" aria-label="Previous week" @click="model.navigate(-7)"><span class="property-booking-control-icon" aria-hidden="true" v-html="bookingIcons.previous"></span></button><button v-rv-control class="rv-btn" aria-label="Next week" @click="model.navigate(7)"><span class="property-booking-control-icon" aria-hidden="true" v-html="bookingIcons.next"></span></button>
+        <CalendarNavigator :value="state.start" :today="today" :step-days="7" @change="navigate" />
         <label>From <DateTimeField aria-label="View from" :value="state.rangeStart" @update:model-value="value => model.setRangeInput('start', String(value))" /></label>
         <label>To <DateTimeField aria-label="View to" :value="state.rangeEnd" @update:model-value="value => model.setRangeInput('end', String(value))" /></label>
       </div>
@@ -29,19 +29,22 @@
   </section>
 </template>
 <script setup lang="ts">
-import { DateTimeField, Dropdown } from '@revolist/ui/vue';
+import { CalendarNavigator, DateTimeField, Dropdown } from '@revolist/ui/vue';
 import { vRvControl } from '@revolist/ui/vue-control';
 import '@revolist/ui/styles.css';
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { diffInCalendarDays, formatIsoDateInTimeZone } from '@revolist/revogrid-pro';
 import RevoGrid from '@revolist/vue3-datagrid';
 import { currentTheme, observeCurrentTheme } from '../../shared/theme';
 import { createPropertyBookingDemo, propertyBookingPlugins } from './demo';
-import { bookingColors, bookingStatuses, bookingFilterDropdowns } from './data';
+import { bookingColors, bookingStatuses, bookingFilterDropdowns, bookingTimeZone } from './data';
 import { bookingIcons } from './icons';
 import './styles.scss';
 const isDark = ref(currentTheme().isDark());
 let stopTheme: (() => void) | undefined;
 const model = createPropertyBookingDemo();
+const today = formatIsoDateInTimeZone(new Date(), bookingTimeZone);
+function navigate(value: string) { if (value === today) model.today(); else model.navigate(diffInCalendarDays(state.value.start, value)); }
 const state = shallowRef(model.state);
 const plugins = [...propertyBookingPlugins];
 const gridRef = ref<{ $el: HTMLRevoGridElement } | null>(null);

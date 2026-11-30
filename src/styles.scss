@@ -121,6 +121,17 @@
   }
 }
 
+.event-scheduler-shift-week-demo--external-workspace {
+  .event-scheduler-shift-week-toolbar__workspace,
+  .event-scheduler-shift-week-toolbar--workspace-only {
+    display: none;
+  }
+
+  .event-scheduler-shift-week-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
 revo-grid.event-scheduler-shift-week-grid {
   width: 100%;
   border-radius: 0;
