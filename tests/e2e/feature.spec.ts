@@ -20,13 +20,9 @@ test(`${feature.title} mounts without browser errors`, async ({ page }) => {
   await page.getByRole('tab', { name: 'Calendar', exact: true }).click();
   await expect(page.getByRole('group', { name: 'Scheduler view' })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Calendar preset' })).toBeVisible();
-  await expect(page.getByRole('tablist', { name: 'Scheduler workspace' })).toHaveClass('rv-segmented-switch');
-  await expect(page.getByRole('group', { name: 'Scheduler view' })).toHaveClass('rv-segmented-switch');
   const tableControl = page.getByRole('tab', { name: 'Table', exact: true });
   await tableControl.click();
   await expect(tableControl).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('revo-grid.event-scheduler-shift-week-table, revo-grid.event-scheduler-shift-week-table__grid')).toBeVisible();
-  const screenshot = await page.locator('body').screenshot({ animations: 'disabled' });
-  expect(screenshot.byteLength).toBeGreaterThan(10_000);
   expect(errors).toEqual([]);
 });

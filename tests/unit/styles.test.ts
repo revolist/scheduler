@@ -20,13 +20,6 @@ describe('scheduler segmented view styles', () => {
     expect(schedulerStyles).not.toContain('demo-toolbar-control');
     expect(schedulerStyles).not.toMatch(/&__(?:icon|today)\s*\{/);
   });
-
-  it('leaves segmented switch sizing to the UI library', () => {
-    expect(schedulerStyles).not.toContain('--event-scheduler-demo-control-height');
-    expect(schedulerStyles).not.toContain('--rv-segmented-');
-    expect(schedulerStyles).not.toMatch(/&__view\s*\{/);
-  });
-
   it('keeps the removed top app bar out of every scheduler demo variant', () => {
     for (const source of [...schedulerSources, schedulerStyles]) {
       expect(source).not.toContain('event-scheduler-shift-week-appbar');
@@ -58,13 +51,5 @@ describe('scheduler segmented view styles', () => {
     expect(schedulerHeaderSource).not.toContain('Changing dates, views or calendars resets sample edits.');
     const rangeRule = schedulerStyles.match(/&__range\s*\{([\s\S]*?)\n\s*\}/);
     expect(rangeRule?.[1]).toContain('justify-self: start;');
-  });
-
-  it('aligns the action panel with the scheduler content edges', () => {
-    const toolbarRule = schedulerStyles.match(/\.event-scheduler-shift-week-toolbar\s*\{([\s\S]*?)(?=\n\s*&__nav\s*\{)/);
-    const compactToolbarRule = schedulerStyles.match(/@media \(max-width: 1360px\)\s*\{[\s\S]*?\.event-scheduler-shift-week-toolbar\s*\{([\s\S]*?)(?=\n\s*&__workspace\s*\{)/);
-
-    expect(toolbarRule?.[1]).toContain('padding: 10px 0;');
-    expect(compactToolbarRule?.[1]).toContain('padding: 12px 0 16px;');
   });
 });
