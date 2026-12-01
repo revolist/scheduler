@@ -30,3 +30,14 @@ test(`${feature.title} mounts without browser errors`, async ({ page }) => {
   expect(screenshot.byteLength).toBeGreaterThan(10_000);
   expect(errors).toEqual([]);
 });
+
+test('today calendar slots follow the dark theme', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('tab', { name: 'Calendar', exact: true }).click();
+  const slot = page.locator('.event-scheduler-day-cell__slot--today:not(.event-scheduler-day-cell__slot--non-working)').first();
+  await expect(slot).toBeVisible();
+  const background = () => slot.evaluate(element => getComputedStyle(element).backgroundColor);
+  const light = await background();
+  await page.evaluate(() => document.documentElement.classList.add('dark'));
+  await expect.poll(background).not.toBe(light);
+});
