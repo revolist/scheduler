@@ -18,6 +18,7 @@
 }
 
 :root[data-theme='dark'] .event-scheduler-shift-week-demo,
+:root.dark .event-scheduler-shift-week-demo,
 .event-scheduler-shift-week-demo:has(.event-scheduler-shift-week-grid[theme^='dark']) {
   --event-scheduler-demo-bg: oklch(0.16 0.01 270);
   --event-scheduler-demo-text: oklch(0.95 0.006 270);
@@ -27,6 +28,7 @@
   --event-scheduler-demo-surface: oklch(0.205 0.012 270);
   --event-scheduler-demo-surface-2: oklch(0.185 0.011 270);
   --event-scheduler-demo-hover: oklch(0.26 0.012 270);
+  --event-scheduler-current-day-bg: oklch(0.27 0.035 264);
 }
 
 .event-scheduler-shift-week-main {
