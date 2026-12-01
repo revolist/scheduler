@@ -1,5 +1,8 @@
 <template>
-  <section class="event-scheduler-shift-week-demo" :class="{'event-scheduler-shift-week-demo--calendar':workspaceView === 'calendar'}">
+  <Teleport v-if="workspaceTarget" :to="workspaceTarget">
+    <SegmentedSwitch :value="workspaceView" :options="workspaceOptions" aria-label="Scheduler workspace" @update:model-value="setWorkspace" />
+  </Teleport>
+  <section class="event-scheduler-shift-week-demo" :class="{'event-scheduler-shift-week-demo--calendar':workspaceView === 'calendar', 'event-scheduler-shift-week-demo--external-workspace': !!workspaceTarget}">
     <revogr-scheduler-sidebar v-if="workspaceView === 'calendar'" :model.prop="sidebarModel" @scheduler-sidebar-date-change="handleSidebarDate" @scheduler-sidebar-filter-change="handleSidebarFilters" />
     <div class="event-scheduler-shift-week-main">
       <revogr-scheduler-header
@@ -56,6 +59,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import RevoGrid from '@revolist/vue3-datagrid';
+import { SegmentedSwitch } from '@revolist/ui/vue';
 import { EventSchedulerPlugin, type EventSchedulerEntityId, type EventSchedulerEventEntity, type EventSchedulerEventSelectedDetail, type EventSchedulerOpenShiftAssignRequestDetail, type EventSchedulerResourceReassignRequestDetail } from '@revolist/scheduler';
 import { AdvanceFilterPlugin, ColumnStretchPlugin, GridConfiguratorPlugin, RowOddPlugin } from '@revolist/revogrid-pro';
 import { currentTheme, observeCurrentTheme } from './shared/theme';
@@ -101,6 +105,13 @@ import {
 import './styles.scss';
 
 defineSchedulerShellElements();
+
+defineProps<{ workspaceTarget?: string }>();
+const workspaceOptions = [
+  { value: 'resource', label: 'Resource' },
+  { value: 'calendar', label: 'Calendar' },
+  { value: 'table', label: 'Table' },
+];
 
 const isDark = ref(currentTheme().isDark());
 let disconnectTheme: (() => void) | undefined;
