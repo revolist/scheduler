@@ -2,7 +2,20 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "RevoGrid feature showcase metadata",
   "type": "object",
-  "required": ["slug", "title", "summary", "edition", "repositoryUrl", "productUrl", "trialUrl", "liveDemoUrl", "frameworks", "recipes", "media", "demoOutput"],
+  "required": [
+    "slug",
+    "title",
+    "summary",
+    "edition",
+    "repositoryUrl",
+    "productUrl",
+    "trialUrl",
+    "liveDemoUrl",
+    "frameworks",
+    "recipes",
+    "media",
+    "demoOutput"
+  ],
   "properties": {
     "slug": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
     "title": { "type": "string", "minLength": 1 },
@@ -16,7 +29,10 @@
     "frameworks": {
       "type": "array",
       "prefixItems": [
-        { "const": "ts" }, { "const": "react" }, { "const": "vue" }, { "const": "angular" }
+        { "const": "ts" },
+        { "const": "react" },
+        { "const": "vue" },
+        { "const": "angular" }
       ],
       "minItems": 4,
       "maxItems": 4
@@ -42,10 +58,14 @@
         "poster": { "type": "string" },
         "walkthroughGif": { "type": "string" },
         "walkthroughMp4": { "type": "string" },
-        "screenshots": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "string" } }
+        "screenshots": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "type": "string" }
+        }
       }
     },
     "demoOutput": { "const": "dist" }
   }
 }
-

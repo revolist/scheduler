@@ -1,4 +1,9 @@
-export type ShiftWeekResourceRangeView = 'day' | 'week' | 'month' | 'year' | 'resource';
+export type ShiftWeekResourceRangeView =
+  | 'day'
+  | 'week'
+  | 'month'
+  | 'year'
+  | 'resource';
 export type ShiftWeekResourceWorkspaceView = 'calendar' | 'resource' | 'table';
 
 export function isShiftWeekResourceWorkspace(
@@ -8,14 +13,21 @@ export function isShiftWeekResourceWorkspace(
   return workspaceView === 'resource' || view === 'resource';
 }
 
-export function getShiftWeekResourceDateRange(view: ShiftWeekResourceRangeView, normalizedAnchor: string) {
+export function getShiftWeekResourceDateRange(
+  view: ShiftWeekResourceRangeView,
+  normalizedAnchor: string,
+) {
   if (view === 'day') {
     return { start: normalizedAnchor, end: normalizedAnchor };
   }
   if (view === 'month') {
     const parsed = parseIsoDate(normalizedAnchor);
-    const start = toIsoDate(new Date(Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth(), 1)));
-    const end = toIsoDate(new Date(Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth() + 1, 0)));
+    const start = toIsoDate(
+      new Date(Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth(), 1)),
+    );
+    const end = toIsoDate(
+      new Date(Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth() + 1, 0)),
+    );
     return { start, end };
   }
   return { start: normalizedAnchor, end: addDays(normalizedAnchor, 6) };

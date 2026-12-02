@@ -1,7 +1,25 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
-import { EventSchedulerPlugin, type EventSchedulerEntityId, type EventSchedulerEventEntity, type EventSchedulerEventSelectedDetail, type EventSchedulerOpenShiftAssignRequestDetail, type EventSchedulerResourceReassignRequestDetail } from '@revolist/scheduler';
-import { AdvanceFilterPlugin, ColumnStretchPlugin, GridConfiguratorPlugin, RowOddPlugin } from '@revolist/revogrid-pro';
+import {
+  EventSchedulerPlugin,
+  type EventSchedulerEntityId,
+  type EventSchedulerEventEntity,
+  type EventSchedulerEventSelectedDetail,
+  type EventSchedulerOpenShiftAssignRequestDetail,
+  type EventSchedulerResourceReassignRequestDetail,
+} from '@revolist/scheduler';
+import {
+  AdvanceFilterPlugin,
+  ColumnStretchPlugin,
+  GridConfiguratorPlugin,
+  RowOddPlugin,
+} from '@revolist/revogrid-pro';
 import { currentTheme, observeCurrentTheme } from './shared/theme';
 import {
   createShiftWeekAssignedOpenShift,
@@ -55,72 +73,154 @@ defineSchedulerShellElements();
 export default function EventSchedulerShiftWeek() {
   const shellRef = useRef<HTMLElement | null>(null);
   const gridRef = useRef<HTMLRevoGridElement | null>(null);
-  const sidebarRef=useRef<SchedulerSidebarElement | null>(null);
-  const [sidebarFilters,setSidebarFilters]=useState(createShiftWeekSidebarFilters);
+  const sidebarRef = useRef<SchedulerSidebarElement | null>(null);
+  const [sidebarFilters, setSidebarFilters] = useState(
+    createShiftWeekSidebarFilters,
+  );
   const headerRef = useRef<SchedulerHeaderElement | null>(null);
   const dialogRef = useRef<SchedulerDialogElement | null>(null);
   const [isDark, setIsDark] = useState(() => currentTheme().isDark());
-  const [activeView, setActiveViewState] = useState<ShiftWeekDemoView>(initialShiftWeekDemoView);
-  const [workspaceView, setWorkspaceView] = useState<ShiftWeekWorkspaceView>(initialShiftWeekWorkspaceView);
-  const [activeCalendar, setActiveCalendar] = useState<ShiftWeekDemoCalendar>(initialShiftWeekCalendar);
+  const [activeView, setActiveViewState] = useState<ShiftWeekDemoView>(
+    initialShiftWeekDemoView,
+  );
+  const [workspaceView, setWorkspaceView] = useState<ShiftWeekWorkspaceView>(
+    initialShiftWeekWorkspaceView,
+  );
+  const [activeCalendar, setActiveCalendar] = useState<ShiftWeekDemoCalendar>(
+    initialShiftWeekCalendar,
+  );
   const [anchorDate, setAnchorDate] = useState(initialShiftWeekAnchorDate);
-  const [events, setEvents] = useState<readonly EventSchedulerEventEntity[]>(() => createShiftWeekDataset(initialShiftWeekAnchorDate));
-  const [selectedEventIds, setSelectedEventIds] = useState<readonly EventSchedulerEntityId[]>([]);
-  const [newEventForm, setNewEventForm] = useState<ShiftWeekNewEventForm | null>(null);
+  const [events, setEvents] = useState<readonly EventSchedulerEventEntity[]>(
+    () => createShiftWeekDataset(initialShiftWeekAnchorDate),
+  );
+  const [selectedEventIds, setSelectedEventIds] = useState<
+    readonly EventSchedulerEntityId[]
+  >([]);
+  const [newEventForm, setNewEventForm] =
+    useState<ShiftWeekNewEventForm | null>(null);
   const plugins = useMemo(() => [EventSchedulerPlugin], []);
-  const tableConfigurator = useMemo(() => ({ miniMode: true, resizable: true }), []);
-  const tablePlugins = useMemo(() => [AdvanceFilterPlugin, ColumnStretchPlugin, GridConfiguratorPlugin, RowOddPlugin], []);
+  const tableConfigurator = useMemo(
+    () => ({ miniMode: true, resizable: true }),
+    [],
+  );
+  const tablePlugins = useMemo(
+    () => [
+      AdvanceFilterPlugin,
+      ColumnStretchPlugin,
+      GridConfiguratorPlugin,
+      RowOddPlugin,
+    ],
+    [],
+  );
   const columns = useMemo(() => getShiftWeekResourceColumns(), []);
   const tableColumns = useMemo(() => getShiftWeekTableColumns(), []);
   const columnTypes = useMemo(() => ({}), []);
   const additionalData = useMemo(() => ({}), []);
-  const resources = useMemo(() => shiftResources.map((resource) => ({ ...resource })), []);
-  const schedulerConfig = useMemo(
-    () => createShiftWeekConfig(activeView, anchorDate, activeCalendar, selectedEventIds, [], workspaceView, sidebarFilters),
-    [activeView, anchorDate, activeCalendar, selectedEventIds, workspaceView, sidebarFilters],
+  const resources = useMemo(
+    () => shiftResources.map((resource) => ({ ...resource })),
+    [],
   );
-  useEffect(()=>{
-    if(sidebarRef.current)sidebarRef.current.model=workspaceView === 'calendar' ? {date:anchorDate,events,resources,config:schedulerConfig,search:sidebarFilters.search,selectedResourceIds:sidebarFilters.resourceIds} : null;
-  },[workspaceView,anchorDate,events,resources,schedulerConfig,sidebarFilters]);
-  const rangeTitle = useMemo(() => getShiftWeekRangeTitle(activeView, anchorDate), [activeView, anchorDate]);
-  const rangeSubtitle = useMemo(() => getShiftWeekSubtitle(anchorDate, activeView), [activeView, anchorDate]);
-  const tableRows = useMemo(() => getShiftWeekTableRows(events), [events]);
-  const headerModel = useMemo(() => ({
+  const schedulerConfig = useMemo(
+    () =>
+      createShiftWeekConfig(
+        activeView,
+        anchorDate,
+        activeCalendar,
+        selectedEventIds,
+        [],
+        workspaceView,
+        sidebarFilters,
+      ),
+    [
+      activeView,
+      anchorDate,
+      activeCalendar,
+      selectedEventIds,
+      workspaceView,
+      sidebarFilters,
+    ],
+  );
+  useEffect(() => {
+    if (sidebarRef.current)
+      sidebarRef.current.model =
+        workspaceView === 'calendar'
+          ? {
+              date: anchorDate,
+              events,
+              resources,
+              config: schedulerConfig,
+              search: sidebarFilters.search,
+              selectedResourceIds: sidebarFilters.resourceIds,
+            }
+          : null;
+  }, [
     workspaceView,
-    activeView,
-    activeCalendar,
-    title: rangeTitle,
-    subtitle: rangeSubtitle,
-    views: shiftWeekDemoViews,
-    viewLabels: shiftWeekViewLabels,
-    calendarOptions: shiftWeekCalendarOptions,
-  }), [workspaceView, activeView, activeCalendar, rangeTitle, rangeSubtitle]);
-  const dialogModel = useMemo(() => newEventForm ? ({
-    form: newEventForm,
-    teamMembers: shiftWeekTeamMembers,
-    typeOptions: shiftWeekNewEventTypeOptions,
-    statusOptions: shiftWeekNewEventStatusOptions,
-  }) : null, [newEventForm]);
+    anchorDate,
+    events,
+    resources,
+    schedulerConfig,
+    sidebarFilters,
+  ]);
+  const rangeTitle = useMemo(
+    () => getShiftWeekRangeTitle(activeView, anchorDate),
+    [activeView, anchorDate],
+  );
+  const rangeSubtitle = useMemo(
+    () => getShiftWeekSubtitle(anchorDate, activeView),
+    [activeView, anchorDate],
+  );
+  const tableRows = useMemo(() => getShiftWeekTableRows(events), [events]);
+  const headerModel = useMemo(
+    () => ({
+      workspaceView,
+      activeView,
+      activeCalendar,
+      title: rangeTitle,
+      subtitle: rangeSubtitle,
+      views: shiftWeekDemoViews,
+      viewLabels: shiftWeekViewLabels,
+      calendarOptions: shiftWeekCalendarOptions,
+    }),
+    [workspaceView, activeView, activeCalendar, rangeTitle, rangeSubtitle],
+  );
+  const dialogModel = useMemo(
+    () =>
+      newEventForm
+        ? {
+            form: newEventForm,
+            teamMembers: shiftWeekTeamMembers,
+            typeOptions: shiftWeekNewEventTypeOptions,
+            statusOptions: shiftWeekNewEventStatusOptions,
+          }
+        : null,
+    [newEventForm],
+  );
 
   useEffect(() => observeCurrentTheme(setIsDark), []);
 
-  const setView = useCallback((view: ShiftWeekDemoView, date = anchorDate) => {
-    const nextView = view === 'resource' ? 'week' : view;
-    const normalizedAnchor = normalizeShiftWeekAnchorDate(view, date);
-    setActiveViewState(nextView);
-    if (view === 'resource') {
-      setWorkspaceView('resource');
-    }
-    setAnchorDate(normalizedAnchor);
-    setSelectedEventIds([]);
-  }, [anchorDate]);
+  const setView = useCallback(
+    (view: ShiftWeekDemoView, date = anchorDate) => {
+      const nextView = view === 'resource' ? 'week' : view;
+      const normalizedAnchor = normalizeShiftWeekAnchorDate(view, date);
+      setActiveViewState(nextView);
+      if (view === 'resource') {
+        setWorkspaceView('resource');
+      }
+      setAnchorDate(normalizedAnchor);
+      setSelectedEventIds([]);
+    },
+    [anchorDate],
+  );
 
-  const setWorkspace = useCallback((view: ShiftWeekWorkspaceView) => {
-    setWorkspaceView(view);
-    if (view === 'calendar' && activeView === 'resource') {
-      setActiveViewState('week');
-    }
-  }, [activeView]);
+  const setWorkspace = useCallback(
+    (view: ShiftWeekWorkspaceView) => {
+      setWorkspaceView(view);
+      if (view === 'calendar' && activeView === 'resource') {
+        setActiveViewState('week');
+      }
+    },
+    [activeView],
+  );
 
   const goPrevious = useCallback(() => {
     const nextAnchor = navigateShiftWeekAnchorDate(activeView, anchorDate, -1);
@@ -140,10 +240,13 @@ export default function EventSchedulerShiftWeek() {
     setSelectedEventIds([]);
   }, [activeView]);
 
-  const setCalendar = useCallback((calendar: ShiftWeekDemoCalendar) => {
-    setActiveCalendar(calendar);
-    setSelectedEventIds([]);
-  }, [activeView, anchorDate]);
+  const setCalendar = useCallback(
+    (calendar: ShiftWeekDemoCalendar) => {
+      setActiveCalendar(calendar);
+      setSelectedEventIds([]);
+    },
+    [activeView, anchorDate],
+  );
 
   useEffect(() => {
     if (headerRef.current) headerRef.current.model = headerModel;
@@ -156,56 +259,116 @@ export default function EventSchedulerShiftWeek() {
   useEffect(() => {
     const shell = shellRef.current;
     if (!shell) return undefined;
-    const handleSidebarDate=(event:Event)=>{const date=(event as CustomEvent<{date:string}>).detail.date;setAnchorDate(date);setSelectedEventIds([]);};
-    const handleSidebarFilters=(event:Event)=>setSidebarFilters((event as CustomEvent<import('@revolist/scheduler').SchedulerSidebarFilters>).detail);
-    shell.addEventListener('scheduler-sidebar-date-change',handleSidebarDate);
-    shell.addEventListener('scheduler-sidebar-filter-change',handleSidebarFilters);
-    const handleWorkspace = (event: Event) => setWorkspace((event as CustomEvent<SchedulerHeaderWorkspaceChangeDetail>).detail.view);
+    const handleSidebarDate = (event: Event) => {
+      const date = (event as CustomEvent<{ date: string }>).detail.date;
+      setAnchorDate(date);
+      setSelectedEventIds([]);
+    };
+    const handleSidebarFilters = (event: Event) =>
+      setSidebarFilters(
+        (
+          event as CustomEvent<
+            import('@revolist/scheduler').SchedulerSidebarFilters
+          >
+        ).detail,
+      );
+    shell.addEventListener('scheduler-sidebar-date-change', handleSidebarDate);
+    shell.addEventListener(
+      'scheduler-sidebar-filter-change',
+      handleSidebarFilters,
+    );
+    const handleWorkspace = (event: Event) =>
+      setWorkspace(
+        (event as CustomEvent<SchedulerHeaderWorkspaceChangeDetail>).detail
+          .view,
+      );
     const handleNavigate = (event: Event) => {
-      const { action } = (event as CustomEvent<SchedulerHeaderNavigateDetail>).detail;
+      const { action } = (event as CustomEvent<SchedulerHeaderNavigateDetail>)
+        .detail;
       if (action === 'previous') goPrevious();
       else if (action === 'next') goNext();
       else goToday();
     };
-    const handleView = (event: Event) => setView((event as CustomEvent<SchedulerHeaderViewChangeDetail>).detail.view);
-    const handleCalendar = (event: Event) => setCalendar((event as CustomEvent<SchedulerHeaderCalendarChangeDetail>).detail.calendar);
+    const handleView = (event: Event) =>
+      setView(
+        (event as CustomEvent<SchedulerHeaderViewChangeDetail>).detail.view,
+      );
+    const handleCalendar = (event: Event) =>
+      setCalendar(
+        (event as CustomEvent<SchedulerHeaderCalendarChangeDetail>).detail
+          .calendar,
+      );
     const handleDialogClose = () => setNewEventForm(null);
     const handleDialogSubmit = (event: Event) => {
-      const { form } = (event as CustomEvent<SchedulerDialogSubmitDetail>).detail;
-      setEvents((currentEvents) => [...currentEvents, createShiftWeekManualEvent(form)]);
+      const { form } = (event as CustomEvent<SchedulerDialogSubmitDetail>)
+        .detail;
+      setEvents((currentEvents) => [
+        ...currentEvents,
+        createShiftWeekManualEvent(form),
+      ]);
       setNewEventForm(null);
     };
-    shell.addEventListener('scheduler-header-workspace-change', handleWorkspace);
+    shell.addEventListener(
+      'scheduler-header-workspace-change',
+      handleWorkspace,
+    );
     shell.addEventListener('scheduler-header-navigate', handleNavigate);
     shell.addEventListener('scheduler-header-view-change', handleView);
     shell.addEventListener('scheduler-header-calendar-change', handleCalendar);
     shell.addEventListener('scheduler-dialog-close', handleDialogClose);
     shell.addEventListener('scheduler-dialog-submit', handleDialogSubmit);
     return () => {
-      shell.removeEventListener('scheduler-sidebar-date-change',handleSidebarDate);
-      shell.removeEventListener('scheduler-sidebar-filter-change',handleSidebarFilters);
-      shell.removeEventListener('scheduler-header-workspace-change', handleWorkspace);
+      shell.removeEventListener(
+        'scheduler-sidebar-date-change',
+        handleSidebarDate,
+      );
+      shell.removeEventListener(
+        'scheduler-sidebar-filter-change',
+        handleSidebarFilters,
+      );
+      shell.removeEventListener(
+        'scheduler-header-workspace-change',
+        handleWorkspace,
+      );
       shell.removeEventListener('scheduler-header-navigate', handleNavigate);
       shell.removeEventListener('scheduler-header-view-change', handleView);
-      shell.removeEventListener('scheduler-header-calendar-change', handleCalendar);
+      shell.removeEventListener(
+        'scheduler-header-calendar-change',
+        handleCalendar,
+      );
       shell.removeEventListener('scheduler-dialog-close', handleDialogClose);
       shell.removeEventListener('scheduler-dialog-submit', handleDialogSubmit);
     };
-  }, [goNext, goPrevious, goToday, setCalendar, setView, setWorkspace,activeView]);
+  }, [
+    goNext,
+    goPrevious,
+    goToday,
+    setCalendar,
+    setView,
+    setWorkspace,
+    activeView,
+  ]);
 
   useEffect(() => {
     const grid = gridRef.current;
     if (!grid) return undefined;
     const syncEvents = (event: Event) => {
-      const events = (event as CustomEvent<{ events?: readonly EventSchedulerEventEntity[] }>).detail?.events;
+      const events = (
+        event as CustomEvent<{ events?: readonly EventSchedulerEventEntity[] }>
+      ).detail?.events;
       setEvents([...(events ?? grid.source)] as EventSchedulerEventEntity[]);
     };
     const handleBeforeEventSelect = (event: Event) => {
       event.preventDefault();
-      setSelectedEventIds([...(event as CustomEvent<EventSchedulerEventSelectedDetail>).detail.eventIds]);
+      setSelectedEventIds([
+        ...(event as CustomEvent<EventSchedulerEventSelectedDetail>).detail
+          .eventIds,
+      ]);
     };
     const handleNavigateRequest = (event: Event) => {
-      const action = (event as CustomEvent<{ action: 'previous' | 'next' | 'today' }>).detail.action;
+      const action = (
+        event as CustomEvent<{ action: 'previous' | 'next' | 'today' }>
+      ).detail.action;
       if (action === 'previous') {
         goPrevious();
       } else if (action === 'next') {
@@ -215,22 +378,34 @@ export default function EventSchedulerShiftWeek() {
       }
     };
     const handleViewRequest = (event: Event) => {
-      const { view, date } = (event as CustomEvent<{ view: ShiftWeekDemoView; date?: string }>).detail;
-      if (view === 'day' || view === 'week' || view === 'month' || view === 'year' || view === 'resource') {
+      const { view, date } = (
+        event as CustomEvent<{ view: ShiftWeekDemoView; date?: string }>
+      ).detail;
+      if (
+        view === 'day' ||
+        view === 'week' ||
+        view === 'month' ||
+        view === 'year' ||
+        view === 'resource'
+      ) {
         setView(view, date);
       }
     };
     const handleOpenShiftAssignRequest = (event: Event) => {
       setEvents((currentEvents) => [
         ...currentEvents,
-        createShiftWeekAssignedOpenShift((event as CustomEvent<EventSchedulerOpenShiftAssignRequestDetail>).detail),
+        createShiftWeekAssignedOpenShift(
+          (event as CustomEvent<EventSchedulerOpenShiftAssignRequestDetail>)
+            .detail,
+        ),
       ]);
     };
     const handleResourceReassignRequest = (event: Event) => {
       setEvents((currentEvents) => [
         ...reassignShiftWeekEvent(
           currentEvents,
-          (event as CustomEvent<EventSchedulerResourceReassignRequestDetail>).detail,
+          (event as CustomEvent<EventSchedulerResourceReassignRequestDetail>)
+            .detail,
         ),
       ]);
     };
@@ -238,27 +413,60 @@ export default function EventSchedulerShiftWeek() {
     grid.addEventListener('event-scheduler-event-created', syncEvents);
     grid.addEventListener('event-scheduler-event-changed', syncEvents);
     grid.addEventListener('event-scheduler-event-deleted', syncEvents);
-    grid.addEventListener('event-scheduler-before-event-select', handleBeforeEventSelect);
-    grid.addEventListener('event-scheduler-navigate-request', handleNavigateRequest);
-    grid.addEventListener('event-scheduler-open-shift-assign-request', handleOpenShiftAssignRequest);
-    grid.addEventListener('event-scheduler-resource-reassign-request', handleResourceReassignRequest);
+    grid.addEventListener(
+      'event-scheduler-before-event-select',
+      handleBeforeEventSelect,
+    );
+    grid.addEventListener(
+      'event-scheduler-navigate-request',
+      handleNavigateRequest,
+    );
+    grid.addEventListener(
+      'event-scheduler-open-shift-assign-request',
+      handleOpenShiftAssignRequest,
+    );
+    grid.addEventListener(
+      'event-scheduler-resource-reassign-request',
+      handleResourceReassignRequest,
+    );
     grid.addEventListener('event-scheduler-view-request', handleViewRequest);
     return () => {
       grid.removeEventListener('gridedit', syncEvents);
       grid.removeEventListener('event-scheduler-event-created', syncEvents);
       grid.removeEventListener('event-scheduler-event-changed', syncEvents);
       grid.removeEventListener('event-scheduler-event-deleted', syncEvents);
-      grid.removeEventListener('event-scheduler-before-event-select', handleBeforeEventSelect);
-      grid.removeEventListener('event-scheduler-navigate-request', handleNavigateRequest);
-      grid.removeEventListener('event-scheduler-open-shift-assign-request', handleOpenShiftAssignRequest);
-      grid.removeEventListener('event-scheduler-resource-reassign-request', handleResourceReassignRequest);
-      grid.removeEventListener('event-scheduler-view-request', handleViewRequest);
+      grid.removeEventListener(
+        'event-scheduler-before-event-select',
+        handleBeforeEventSelect,
+      );
+      grid.removeEventListener(
+        'event-scheduler-navigate-request',
+        handleNavigateRequest,
+      );
+      grid.removeEventListener(
+        'event-scheduler-open-shift-assign-request',
+        handleOpenShiftAssignRequest,
+      );
+      grid.removeEventListener(
+        'event-scheduler-resource-reassign-request',
+        handleResourceReassignRequest,
+      );
+      grid.removeEventListener(
+        'event-scheduler-view-request',
+        handleViewRequest,
+      );
     };
   }, [goNext, goPrevious, goToday, setView, workspaceView]);
 
   return (
-    <section ref={shellRef} className={`event-scheduler-shift-week-demo${workspaceView === 'calendar' ? ' event-scheduler-shift-week-demo--calendar' : ''}`}>
-      {React.createElement(SCHEDULER_SIDEBAR_TAG,{ref:sidebarRef,hidden:workspaceView !== 'calendar'})}
+    <section
+      ref={shellRef}
+      className={`event-scheduler-shift-week-demo${workspaceView === 'calendar' ? ' event-scheduler-shift-week-demo--calendar' : ''}`}
+    >
+      {React.createElement(SCHEDULER_SIDEBAR_TAG, {
+        ref: sidebarRef,
+        hidden: workspaceView !== 'calendar',
+      })}
       <div className="event-scheduler-shift-week-main">
         {React.createElement(SCHEDULER_HEADER_TAG, { ref: headerRef })}
         {workspaceView === 'table' ? (
@@ -279,18 +487,18 @@ export default function EventSchedulerShiftWeek() {
           </div>
         ) : (
           <RevoGrid
-              key="scheduler"
-              ref={gridRef}
-              className="event-scheduler-shift-week-grid"
-              theme={isDark ? 'darkMaterial' : 'material'}
-              hideAttribution
-              plugins={plugins}
-              source={events}
-              columns={columns}
-              columnTypes={columnTypes}
-              additionalData={additionalData}
-              eventScheduler={schedulerConfig}
-              eventSchedulerResources={resources}
+            key="scheduler"
+            ref={gridRef}
+            className="event-scheduler-shift-week-grid"
+            theme={isDark ? 'darkMaterial' : 'material'}
+            hideAttribution
+            plugins={plugins}
+            source={events}
+            columns={columns}
+            columnTypes={columnTypes}
+            additionalData={additionalData}
+            eventScheduler={schedulerConfig}
+            eventSchedulerResources={resources}
           />
         )}
       </div>

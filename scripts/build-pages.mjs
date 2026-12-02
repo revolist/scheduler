@@ -8,10 +8,14 @@ const demoUrl = new URL(feature.liveDemoUrl);
 
 await rm(output, { recursive: true, force: true });
 await mkdir(join(output, 'demo'), { recursive: true });
-await cp(join(root, feature.demoOutput), join(output, 'demo'), { recursive: true });
+await cp(join(root, feature.demoOutput), join(output, 'demo'), {
+  recursive: true,
+});
 
 await writeFile(join(output, 'CNAME'), `${demoUrl.hostname}\n`);
-await writeFile(join(output, 'index.html'), `<!doctype html>
+await writeFile(
+  join(output, 'index.html'),
+  `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -24,6 +28,7 @@ await writeFile(join(output, 'index.html'), `<!doctype html>
     <p><a href="./demo/">Open the ${feature.title} demo</a></p>
   </body>
 </html>
-`);
+`,
+);
 
 console.log(`GitHub Pages artifact assembled at ${output}`);

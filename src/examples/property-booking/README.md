@@ -4,15 +4,15 @@ Start with the entry point for your framework: `PropertyBooking.vue`, `PropertyB
 
 ## Where to make changes
 
-| File | Responsibility |
-| --- | --- |
-| `demo.ts` | In-memory bookings, filters, selection, navigation, and plugin connection/cleanup |
-| `config.ts` | Scheduler options, daily totals, conflict policy, and booking validation |
-| `templates.ts` | Property cells, booking bars, and tooltips |
-| `editor.ts` | Booking form, capacity limits, stay estimate, and save/delete actions |
-| `data.ts` | Sample properties/bookings, statuses, colors, and timezone |
-| `styles.scss` | Layout and appearance shared by every framework |
-| `icons.ts`, `photos.ts` | Bundled visual assets |
+| File                    | Responsibility                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| `demo.ts`               | In-memory bookings, filters, selection, navigation, and plugin connection/cleanup |
+| `config.ts`             | Scheduler options, daily totals, conflict policy, and booking validation          |
+| `templates.ts`          | Property cells, booking bars, and tooltips                                        |
+| `editor.ts`             | Booking form, capacity limits, stay estimate, and save/delete actions             |
+| `data.ts`               | Sample properties/bookings, statuses, colors, and timezone                        |
+| `styles.scss`           | Layout and appearance shared by every framework                                   |
+| `icons.ts`, `photos.ts` | Bundled visual assets                                                             |
 
 For example, change sample rates and capacities in `data.ts`, customize booking bars in `templates.ts`, or add a booking rule in `config.ts`. Keep framework entry points focused on bindings and lifecycle.
 

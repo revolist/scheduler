@@ -19,7 +19,9 @@
 
 :root[data-theme='dark'] .event-scheduler-shift-week-demo,
 :root.dark .event-scheduler-shift-week-demo,
-.event-scheduler-shift-week-demo:has(.event-scheduler-shift-week-grid[theme^='dark']) {
+.event-scheduler-shift-week-demo:has(
+  .event-scheduler-shift-week-grid[theme^='dark']
+) {
   --event-scheduler-demo-bg: oklch(0.16 0.01 270);
   --event-scheduler-demo-text: oklch(0.95 0.006 270);
   --event-scheduler-demo-muted-text: oklch(0.7 0.013 270);
@@ -47,7 +49,11 @@
   min-height: 64px;
   padding: 10px 0;
   border-bottom: 1px solid var(--event-scheduler-demo-border);
-  background: color-mix(in srgb, var(--event-scheduler-demo-surface) 96%, var(--event-scheduler-demo-surface-2));
+  background: color-mix(
+    in srgb,
+    var(--event-scheduler-demo-surface) 96%,
+    var(--event-scheduler-demo-surface-2)
+  );
 
   &__nav {
     display: inline-flex;
@@ -57,8 +63,6 @@
   &__workspace {
     justify-self: start;
   }
-
-
 
   &__range,
   &__end {
@@ -170,7 +174,9 @@ revo-grid.event-scheduler-shift-week-grid {
 .event-scheduler-shift-week-table__header,
 .event-scheduler-shift-week-table__row {
   display: grid;
-  grid-template-columns: minmax(190px, 1.2fr) minmax(110px, 0.65fr) minmax(118px, 0.7fr) minmax(170px, 1fr) minmax(106px, 0.55fr) minmax(96px, 0.55fr);
+  grid-template-columns:
+    minmax(190px, 1.2fr) minmax(110px, 0.65fr) minmax(118px, 0.7fr)
+    minmax(170px, 1fr) minmax(106px, 0.55fr) minmax(96px, 0.55fr);
   align-items: center;
   gap: 12px;
 }
@@ -195,12 +201,20 @@ revo-grid.event-scheduler-shift-week-grid {
   font-size: 13px;
 
   &--odd {
-    background: color-mix(in srgb, var(--event-scheduler-demo-surface-2) 42%, transparent);
+    background: color-mix(
+      in srgb,
+      var(--event-scheduler-demo-surface-2) 42%,
+      transparent
+    );
   }
 
   &--search-match {
     background:
-      linear-gradient(90deg, color-mix(in srgb, #facc15 18%, transparent), transparent 34%),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, #facc15 18%, transparent),
+        transparent 34%
+      ),
       var(--event-scheduler-demo-surface);
     box-shadow: inset 4px 0 0 #facc15;
   }
@@ -227,7 +241,10 @@ revo-grid.event-scheduler-shift-week-grid {
   height: 28px;
   flex: 0 0 auto;
   border-radius: 999px;
-  background: var(--shift-week-avatar-color, var(--event-scheduler-accent, oklch(0.55 0.2 274)));
+  background: var(
+    --shift-week-avatar-color,
+    var(--event-scheduler-accent, oklch(0.55 0.2 274))
+  );
 }
 
 .event-scheduler-shift-week-table__person {
@@ -241,7 +258,9 @@ revo-grid.event-scheduler-shift-week-grid {
 }
 
 .event-scheduler-shift-week-table__time {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    monospace;
   font-size: 12px;
   font-weight: 500;
 }
@@ -261,8 +280,19 @@ revo-grid.event-scheduler-shift-week-grid {
 
 .event-scheduler-shift-week-table__badge {
   padding: 0 8px;
-  background: color-mix(in srgb, var(--shift-week-avatar-color, var(--event-scheduler-accent, oklch(0.55 0.2 274))) 14%, transparent);
-  color: var(--shift-week-avatar-color, var(--event-scheduler-accent, oklch(0.55 0.2 274)));
+  background: color-mix(
+    in srgb,
+    var(
+        --shift-week-avatar-color,
+        var(--event-scheduler-accent, oklch(0.55 0.2 274))
+      )
+      14%,
+    transparent
+  );
+  color: var(
+    --shift-week-avatar-color,
+    var(--event-scheduler-accent, oklch(0.55 0.2 274))
+  );
   text-transform: uppercase;
 }
 
@@ -304,7 +334,8 @@ revo-grid.event-scheduler-shift-week-grid {
   }
 }
 
-.event-scheduler-shift-week-demo .event-scheduler-resource-cell.shift-week-resource-cell {
+.event-scheduler-shift-week-demo
+  .event-scheduler-resource-cell.shift-week-resource-cell {
   background:
     linear-gradient(
       to bottom,
@@ -314,7 +345,9 @@ revo-grid.event-scheduler-shift-week-grid {
     var(--event-scheduler-demo-surface);
 }
 
-.event-scheduler-shift-week-demo .shift-week-resource-cell .event-scheduler-resource-cell__content {
+.event-scheduler-shift-week-demo
+  .shift-week-resource-cell
+  .event-scheduler-resource-cell__content {
   height: 100%;
   padding: 0 12px;
 }
@@ -411,20 +444,32 @@ revo-grid.event-scheduler-shift-week-grid {
 
 .event-scheduler-shift-week-dialog__actions {
   border-top: 1px solid var(--event-scheduler-demo-border);
-  background: var(--event-scheduler-demo-surface-2)
+  background: var(--event-scheduler-demo-surface-2);
 }
 
 .shift-week-day-header {
   &[data-shift-week-day-header='true'] {
-    border-bottom-color: color-mix(in srgb, var(--event-scheduler-accent, #2563eb) 18%, transparent);
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--event-scheduler-accent, #2563eb) 18%,
+      transparent
+    );
   }
 
   &--today {
-    --event-scheduler-header-bg: color-mix(in srgb, var(--event-scheduler-accent, #2563eb) 10%, transparent);
+    --event-scheduler-header-bg: color-mix(
+      in srgb,
+      var(--event-scheduler-accent, #2563eb) 10%,
+      transparent
+    );
   }
 
   &--weekend {
-    --event-scheduler-weekend-bg: color-mix(in srgb, var(--event-scheduler-demo-surface) 80%, #f59e0b 20%);
+    --event-scheduler-weekend-bg: color-mix(
+      in srgb,
+      var(--event-scheduler-demo-surface) 80%,
+      #f59e0b 20%
+    );
   }
 
   &--holiday {
@@ -445,13 +490,22 @@ revo-grid.event-scheduler-shift-week-grid {
 }
 
 .shift-week-current-time-marker {
-  --event-scheduler-current-time-color: var(--event-scheduler-accent, oklch(0.55 0.2 274));
+  --event-scheduler-current-time-color: var(
+    --event-scheduler-accent,
+    oklch(0.55 0.2 274)
+  );
 }
 
 .shift-week-slot {
   &--today {
-    --event-scheduler-cell-bg: var(--event-scheduler-current-day-bg, oklch(0.975 0.026 264));
-    --event-scheduler-timeline-cell-bg: var(--event-scheduler-current-day-bg, oklch(0.975 0.026 264));
+    --event-scheduler-cell-bg: var(
+      --event-scheduler-current-day-bg,
+      oklch(0.975 0.026 264)
+    );
+    --event-scheduler-timeline-cell-bg: var(
+      --event-scheduler-current-day-bg,
+      oklch(0.975 0.026 264)
+    );
   }
 
   &--today.shift-week-slot--disabled,
@@ -477,7 +531,10 @@ revo-grid.event-scheduler-shift-week-grid {
 .event-scheduler-shift-week-demo
   .event-scheduler-plugin
   .event-scheduler-day-cell__slot.event-scheduler-day-cell__slot--today.shift-week-slot--today {
-  --event-scheduler-cell-bg: var(--event-scheduler-current-day-bg, oklch(0.975 0.026 264));
+  --event-scheduler-cell-bg: var(
+    --event-scheduler-current-day-bg,
+    oklch(0.975 0.026 264)
+  );
 }
 
 .event-scheduler-shift-week-demo
@@ -494,10 +551,18 @@ revo-grid.event-scheduler-shift-week-grid {
 }
 
 .shift-week-closed-slot {
-  --event-scheduler-closed-slot-bg: color-mix(in srgb, #64748b 10%, transparent);
+  --event-scheduler-closed-slot-bg: color-mix(
+    in srgb,
+    #64748b 10%,
+    transparent
+  );
 
   &--reason {
-    --event-scheduler-closed-slot-bg: color-mix(in srgb, #b45309 12%, transparent);
+    --event-scheduler-closed-slot-bg: color-mix(
+      in srgb,
+      #b45309 12%,
+      transparent
+    );
   }
 }
 
@@ -505,14 +570,18 @@ revo-grid.event-scheduler-shift-week-grid {
   --event-scheduler-event-text: #ffffff;
   --event-scheduler-text: #ffffff;
 
-  &--selected:not(.event-scheduler-event--slice):not(.event-scheduler-event--timeline-slice)
+  &--selected:not(.event-scheduler-event--slice):not(
+      .event-scheduler-event--timeline-slice
+    )
     .event-scheduler-event__button {
     box-shadow:
-      0 0 0 2px color-mix(in srgb, var(--event-scheduler-demo-surface) 72%, transparent),
-      0 0 0 4px var(
-        --event-scheduler-event-color,
-        var(--shift-week-event-accent, var(--event-scheduler-accent, #2563eb))
-      );
+      0 0 0 2px
+        color-mix(in srgb, var(--event-scheduler-demo-surface) 72%, transparent),
+      0 0 0 4px
+        var(
+          --event-scheduler-event-color,
+          var(--shift-week-event-accent, var(--event-scheduler-accent, #2563eb))
+        );
   }
 
   &--conflict {
@@ -527,7 +596,9 @@ revo-grid.event-scheduler-shift-week-grid {
     filter: saturate(1.08) brightness(1.03);
   }
 
-  &--search-match:not(.event-scheduler-event--slice):not(.event-scheduler-event--timeline-slice) {
+  &--search-match:not(.event-scheduler-event--slice):not(
+      .event-scheduler-event--timeline-slice
+    ) {
     box-shadow:
       0 0 0 2px var(--event-scheduler-demo-surface),
       0 0 0 5px color-mix(in srgb, #facc15 84%, transparent),
@@ -637,7 +708,9 @@ revo-grid.event-scheduler-shift-week-grid {
     display: none;
     min-width: 0;
     overflow: hidden;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+      monospace;
     font-size: 10px;
     font-variant-numeric: tabular-nums;
     font-weight: 500;
@@ -665,7 +738,10 @@ revo-grid.event-scheduler-shift-week-grid {
     margin: 0;
     margin-right: 2px;
     border-radius: 999px;
-    background: var(--event-scheduler-event-color, var(--event-scheduler-accent, oklch(0.55 0.2 274)));
+    background: var(
+      --event-scheduler-event-color,
+      var(--event-scheduler-accent, oklch(0.55 0.2 274))
+    );
   }
 
   &__details {
@@ -679,7 +755,9 @@ revo-grid.event-scheduler-shift-week-grid {
 
   &__time {
     display: block;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+      monospace;
     font-variant-numeric: tabular-nums;
   }
 
@@ -698,7 +776,10 @@ revo-grid.event-scheduler-shift-week-grid {
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    background: var(--shift-week-avatar-color, var(--event-scheduler-accent, oklch(0.55 0.2 274)));
+    background: var(
+      --shift-week-avatar-color,
+      var(--event-scheduler-accent, oklch(0.55 0.2 274))
+    );
     color: #ffffff;
     font-size: 8px;
     font-weight: 500;
@@ -755,13 +836,16 @@ revo-grid.event-scheduler-shift-week-grid {
   min-width: 0;
 }
 
-.event-scheduler-shift-week-demo .event-scheduler-event__content--timeline.event-scheduler-event__content--custom {
+.event-scheduler-shift-week-demo
+  .event-scheduler-event__content--timeline.event-scheduler-event__content--custom {
   container: shift-week-timeline-event / size;
   width: var(--event-scheduler-event-content-width, 100%);
   max-width: none;
 }
 
-.event-scheduler-shift-week-demo .event-scheduler-event__content--timeline.event-scheduler-event__content--custom > .shift-week-event-content--timeline {
+.event-scheduler-shift-week-demo
+  .event-scheduler-event__content--timeline.event-scheduler-event__content--custom
+  > .shift-week-event-content--timeline {
   width: 100%;
   max-width: none;
 }
@@ -869,11 +953,13 @@ revo-grid.event-scheduler-shift-week-grid {
 }
 
 .event-scheduler-shift-week-demo .event-scheduler-plugin {
-  .event-scheduler-event--timeline-slice.event-scheduler-event--clipped-start .event-scheduler-event__button {
+  .event-scheduler-event--timeline-slice.event-scheduler-event--clipped-start
+    .event-scheduler-event__button {
     border-top: none;
   }
 
-  .event-scheduler-event--timeline-slice.event-scheduler-event--clipped-end .event-scheduler-event__button {
+  .event-scheduler-event--timeline-slice.event-scheduler-event--clipped-end
+    .event-scheduler-event__button {
     border-bottom: none;
   }
 }
@@ -943,7 +1029,11 @@ revo-grid.event-scheduler-shift-week-grid {
 
 // Event types share the same interactions while using distinct visual treatments.
 .shift-week-event--training {
-  --event-scheduler-event-bg: color-mix(in srgb, #10b981 15%, var(--event-scheduler-demo-surface)) !important;
+  --event-scheduler-event-bg: color-mix(
+    in srgb,
+    #10b981 15%,
+    var(--event-scheduler-demo-surface)
+  ) !important;
   --event-scheduler-event-text: var(--event-scheduler-demo-text) !important;
   --event-scheduler-text: var(--event-scheduler-demo-text) !important;
 }
@@ -951,7 +1041,11 @@ revo-grid.event-scheduler-shift-week-grid {
 .shift-week-event--pending .event-scheduler-event__button {
   outline: 1px dashed currentColor;
   outline-offset: -3px;
-  background-image: repeating-linear-gradient(135deg, transparent 0 8px, #ffffff12 8px 16px);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 8px,
+    #ffffff12 8px 16px
+  );
 }
 
 .shift-week-event--break {
@@ -973,30 +1067,49 @@ revo-grid.event-scheduler-shift-week-grid {
 }
 
 @container shift-week-timeline-event (max-height: 48px) {
-  .shift-week-event-content__kind { display: none; }
+  .shift-week-event-content__kind {
+    display: none;
+  }
 }
-
 
 /* Calendar workspace reuses Scheduler's public sidebar; other workspaces keep their existing layout. */
 .event-scheduler-shift-week-demo--calendar {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  > .event-scheduler-shift-week-main {grid-column:2;grid-row:1;min-height:0;}
-  > revogr-scheduler-dialog {display:contents;}
+  > .event-scheduler-shift-week-main {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 0;
+  }
+  > revogr-scheduler-dialog {
+    display: contents;
+  }
 }
 .event-scheduler-shift-week-sidebar {
-  display:block;
-  grid-column:1;grid-row:1;
-  min-width:0;min-height:0;overflow:auto;
-  border-right:1px solid var(--event-scheduler-demo-border);
-  background:var(--event-scheduler-demo-surface);
-  &[hidden] {display:none;}
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  border-right: 1px solid var(--event-scheduler-demo-border);
+  background: var(--event-scheduler-demo-surface);
+  &[hidden] {
+    display: none;
+  }
 }
-@media(max-width:700px) {
-  .event-scheduler-shift-week-demo--calendar {display:flex;flex-direction:column;}
+@media (max-width: 700px) {
+  .event-scheduler-shift-week-demo--calendar {
+    display: flex;
+    flex-direction: column;
+  }
   .event-scheduler-shift-week-sidebar {
-    flex:0 0 auto;width:100%;max-height:45%;border-right:0;border-bottom:1px solid var(--event-scheduler-demo-border);
+    flex: 0 0 auto;
+    width: 100%;
+    max-height: 45%;
+    border-right: 0;
+    border-bottom: 1px solid var(--event-scheduler-demo-border);
   }
 }
 
@@ -1008,7 +1121,9 @@ revo-grid.event-scheduler-shift-week-grid {
   min-height: 0;
   overflow: hidden;
 
-  &[hidden] { display: none; }
+  &[hidden] {
+    display: none;
+  }
 
   > aside {
     flex: 0 0 auto;

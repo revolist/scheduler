@@ -11,4 +11,3 @@ Thanks for helping improve the RevoGrid feature examples.
 Changes to the commercial RevoGrid implementation belong in the private Pro or
 Enterprise source repository. This repository owns examples, recipes, tests,
 documentation, and media only.
-

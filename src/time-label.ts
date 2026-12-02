@@ -15,8 +15,12 @@ export function renderShiftWeekTimeLabel(
   h: EventSchedulerTemplateH,
   context: EventSchedulerTimeCellContext,
 ) {
-  return h('span', {
-    class: 'shift-week-time-label',
-    title: context.timeLabel,
-  }, context.timeLabel);
+  return h(
+    'span',
+    {
+      class: 'shift-week-time-label',
+      title: context.timeLabel,
+    },
+    context.timeLabel,
+  );
 }

@@ -1,4 +1,8 @@
-import { type CellTemplate, type CellTemplateProp, type ColumnRegular } from '@revolist/revogrid';
+import {
+  type CellTemplate,
+  type CellTemplateProp,
+  type ColumnRegular,
+} from '@revolist/revogrid';
 import {
   type EventSchedulerConfig,
   type SchedulerSidebarFilters,
@@ -38,7 +42,8 @@ import {
   renderShiftWeekTimeLabel,
 } from './time-label';
 
-const portrait = (name: string) => new URL(`./assets/avatars/${name}.webp`, import.meta.url).href;
+const portrait = (name: string) =>
+  new URL(`./assets/avatars/${name}.webp`, import.meta.url).href;
 
 export function getShiftWeekResourceColumns(): ColumnRegular[] {
   return [
@@ -104,10 +109,17 @@ export const shiftWeekViewLabels: Record<ShiftWeekDemoView, string> = {
   resource: 'Resource',
 };
 
-export const shiftWeekDemoViews: readonly ShiftWeekDemoView[] = ['day', 'week', 'month', 'year'];
+export const shiftWeekDemoViews: readonly ShiftWeekDemoView[] = [
+  'day',
+  'week',
+  'month',
+  'year',
+];
 export const initialShiftWeekDemoView: ShiftWeekDemoView = 'week';
 export const initialShiftWeekWorkspaceView: ShiftWeekWorkspaceView = 'resource';
-export const initialShiftWeekAnchorDate = getTodayAnchorDate(initialShiftWeekDemoView);
+export const initialShiftWeekAnchorDate = getTodayAnchorDate(
+  initialShiftWeekDemoView,
+);
 export const initialShiftWeekCalendar: ShiftWeekDemoCalendar = 'weekday';
 
 export const shiftWeekCalendarOptions: readonly ShiftWeekCalendarOption[] = [
@@ -131,7 +143,10 @@ export const shiftWeekCalendarOptions: readonly ShiftWeekCalendarOption[] = [
   },
 ];
 
-const shiftWeekBaseConfig: Omit<EventSchedulerConfig, 'view' | 'weekStartDate'> = {
+const shiftWeekBaseConfig: Omit<
+  EventSchedulerConfig,
+  'view' | 'weekStartDate'
+> = {
   slotMinutes: 60,
   snapMinutes: 10,
   timeRange: { start: '06:00', end: '18:00' },
@@ -172,11 +187,16 @@ const shiftWeekBaseConfig: Omit<EventSchedulerConfig, 'view' | 'weekStartDate'> 
       today ? 'shift-week-day-header--today' : '',
       weekend ? 'shift-week-day-header--weekend' : '',
       holiday ? 'shift-week-day-header--holiday' : '',
-    ].filter(Boolean).join(' '),
+    ]
+      .filter(Boolean)
+      .join(' '),
     'data-shift-week-day-header': 'true',
   }),
   timeRowProperties: ({ startMinutes }) => ({
-    class: startMinutes % 60 === 0 ? 'shift-week-time-row shift-week-time-row--major' : 'shift-week-time-row',
+    class:
+      startMinutes % 60 === 0
+        ? 'shift-week-time-row shift-week-time-row--major'
+        : 'shift-week-time-row',
     'data-shift-week-start-minutes': String(startMinutes),
   }),
   currentTimeMarkerProperties: ({ orientation, position }) => ({
@@ -193,29 +213,51 @@ const shiftWeekBaseConfig: Omit<EventSchedulerConfig, 'view' | 'weekStartDate'> 
       disabled ? 'shift-week-slot--disabled' : '',
       selectable === false ? 'shift-week-slot--readonly' : '',
       segmentCount > 0 ? 'shift-week-slot--busy' : 'shift-week-slot--open',
-    ].filter(Boolean).join(' '),
+    ]
+      .filter(Boolean)
+      .join(' '),
     'data-shift-week-slot-state': segmentCount > 0 ? 'busy' : 'open',
   }),
   availabilityRules: ({ resourceId, startMinutes, endMinutes }) => {
-    const reserved = resourceId === 'alex' && startMinutes < 12 * 60 && endMinutes > 10 * 60;
+    const reserved =
+      resourceId === 'alex' && startMinutes < 12 * 60 && endMinutes > 10 * 60;
     const safetyCheck = startMinutes < 18 * 60 && endMinutes > 17 * 60;
     if (!reserved && !safetyCheck) return undefined;
     return {
       available: false,
       title: reserved ? 'Reserved' : 'Safety check',
-      reason: reserved ? 'Reserved for emergency cover' : 'Daily safety inspection',
+      reason: reserved
+        ? 'Reserved for emergency cover'
+        : 'Daily safety inspection',
       className: 'event-scheduler-slot--blocked',
     };
   },
-  closedSlotTemplate: (h, context) => context.reason === 'Reserved for emergency cover' || context.reason === 'Daily safety inspection'
-    ? h('span', { class: 'event-scheduler-slot__closed-label', title: context.reason, 'data-demo-blocked': 'true' }, context.title === 'Reserved' && context.startMinutes !== 10 * 60 ? '' : context.title)
-    : undefined,
+  closedSlotTemplate: (h, context) =>
+    context.reason === 'Reserved for emergency cover' ||
+    context.reason === 'Daily safety inspection'
+      ? h(
+          'span',
+          {
+            class: 'event-scheduler-slot__closed-label',
+            title: context.reason,
+            'data-demo-blocked': 'true',
+          },
+          context.title === 'Reserved' && context.startMinutes !== 10 * 60
+            ? ''
+            : context.title,
+        )
+      : undefined,
   closedSlotProperties: ({ reason }) => ({
     class: [
       'shift-week-closed-slot',
       reason ? 'shift-week-closed-slot--reason' : '',
-      reason === 'Reserved for emergency cover' || reason === 'Daily safety inspection' ? 'event-scheduler-slot--blocked' : '',
-    ].filter(Boolean).join(' '),
+      reason === 'Reserved for emergency cover' ||
+      reason === 'Daily safety inspection'
+        ? 'event-scheduler-slot--blocked'
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' '),
     'data-shift-week-closed': reason ?? 'closed',
   }),
   eventProperties: ({ event, isSelected, hasConflict, isLocked }) => ({
@@ -226,24 +268,27 @@ const shiftWeekBaseConfig: Omit<EventSchedulerConfig, 'view' | 'weekStartDate'> 
       isSelected ? 'shift-week-event--selected' : '',
       hasConflict ? 'shift-week-event--conflict' : '',
       isLocked ? 'shift-week-event--locked' : '',
-    ].filter(Boolean).join(' '),
-    style: event.color && event.appearance !== 'line'
-      ? {
-        '--shift-week-event-accent': event.color,
-        '--event-scheduler-event-color': event.color,
-        '--event-scheduler-event-bg': event.color,
-        '--event-scheduler-event-text': '#ffffff',
-        '--event-scheduler-text': '#ffffff',
-        '--event-scheduler-confirmed-color': event.color,
-        '--event-scheduler-confirmed-bg': event.color,
-        '--event-scheduler-tentative-color': event.color,
-        '--event-scheduler-tentative-bg': event.color,
-        '--event-scheduler-info-color': event.color,
-        '--event-scheduler-info-bg': event.color,
-        '--event-scheduler-locked-color': event.color,
-        '--event-scheduler-locked-bg': event.color,
-      }
-      : undefined,
+    ]
+      .filter(Boolean)
+      .join(' '),
+    style:
+      event.color && event.appearance !== 'line'
+        ? {
+            '--shift-week-event-accent': event.color,
+            '--event-scheduler-event-color': event.color,
+            '--event-scheduler-event-bg': event.color,
+            '--event-scheduler-event-text': '#ffffff',
+            '--event-scheduler-text': '#ffffff',
+            '--event-scheduler-confirmed-color': event.color,
+            '--event-scheduler-confirmed-bg': event.color,
+            '--event-scheduler-tentative-color': event.color,
+            '--event-scheduler-tentative-bg': event.color,
+            '--event-scheduler-info-color': event.color,
+            '--event-scheduler-info-bg': event.color,
+            '--event-scheduler-locked-color': event.color,
+            '--event-scheduler-locked-bg': event.color,
+          }
+        : undefined,
     'data-shift-week-event-status': event.status ?? 'scheduled',
   }),
   customization: {
@@ -254,12 +299,15 @@ const shiftWeekBaseConfig: Omit<EventSchedulerConfig, 'view' | 'weekStartDate'> 
     },
     events: {
       content: renderShiftWeekEventContent,
-      continuationLabels: (_h, context) => context.mode === 'timeline' ? '' : undefined,
+      continuationLabels: (_h, context) =>
+        context.mode === 'timeline' ? '' : undefined,
     },
   },
   createEventDraft: (context) => ({
     id: `created-event-${createdEventSequence++}`,
-    ...(context.resourceId !== undefined ? { resourceId: context.resourceId } : {}),
+    ...(context.resourceId !== undefined
+      ? { resourceId: context.resourceId }
+      : {}),
     title: 'New event',
     startDateTime: context.startDateTime,
     endDateTime: context.endDateTime,
@@ -268,53 +316,119 @@ const shiftWeekBaseConfig: Omit<EventSchedulerConfig, 'view' | 'weekStartDate'> 
   }),
   statusColorResolver: (event) => {
     switch (event.status) {
-      case 'confirmed': return 'oklch(0.58 0.17 264)';
-      case 'pending': return 'oklch(0.58 0.17 62)';
-      case 'training': return 'oklch(0.58 0.17 158)';
-      case 'locked': return 'oklch(0.58 0.17 215)';
-      default: return undefined;
+      case 'confirmed':
+        return 'oklch(0.58 0.17 264)';
+      case 'pending':
+        return 'oklch(0.58 0.17 62)';
+      case 'training':
+        return 'oklch(0.58 0.17 158)';
+      case 'locked':
+        return 'oklch(0.58 0.17 215)';
+      default:
+        return undefined;
     }
   },
 };
 
-function renderShiftWeekEventContent(h: EventSchedulerTemplateH, context: EventSchedulerEventSectionContext) {
+function renderShiftWeekEventContent(
+  h: EventSchedulerTemplateH,
+  context: EventSchedulerEventSectionContext,
+) {
   if (context.event.appearance === 'line') return undefined;
   const resourceName = context.resource?.name ?? 'Open shift';
-  const timeLabel = context.duration < shiftWeekBaseConfig.slotMinutes
-    ? context.start.slice(11, 16)
-    : formatShiftWeekEventTime(context);
+  const timeLabel =
+    context.duration < shiftWeekBaseConfig.slotMinutes
+      ? context.start.slice(11, 16)
+      : formatShiftWeekEventTime(context);
 
-  return h('span', {
-    'data-event-scheduler-compact-content': 'true',
-    class: [
-      'shift-week-event-content',
-      context.mode === 'timeline' ? 'shift-week-event-content--timeline' : '',
-    ].filter(Boolean).join(' '),
-  }, [
-    context.mode === 'timeline'
-      ? h('span', { class: 'shift-week-event-content__title-block' }, [
-          h('span', { class: 'shift-week-event-content__title', 'data-event-scheduler-primary': 'true' }, context.event.title),
-          h('span', { class: 'shift-week-event-content__kind', 'data-event-scheduler-secondary': 'true' }, getShiftWeekEventBadge(context.event)),
-          h('span', { class: 'shift-week-event-content__time-subtitle', 'data-event-scheduler-secondary': 'true' }, timeLabel),
-        ])
-      : h('span', { class: 'shift-week-event-content__title', 'data-event-scheduler-primary': 'true' }, context.event.title),
-    context.mode !== 'timeline'
-      ? h('span', { class: 'shift-week-event-content__details', 'data-event-scheduler-secondary': 'true' }, [
-          h('span', { class: 'shift-week-event-content__time' }, timeLabel),
-        ])
-      : null,
-    context.mode !== 'timeline'
-      ? h('span', { class: 'shift-week-event-content__resource', 'data-event-scheduler-resource': 'true' }, [
-          h('span', { 'data-event-scheduler-icon': 'true' }, avatarTemplate(h, {
-            className: 'shift-week-event-content__avatar',
-            value: context.resource?.avatarUrl || resourceName,
-            label: resourceName,
-            size: 18,
-          })),
-          h('span', { class: 'shift-week-event-content__resource-name', 'data-event-scheduler-secondary': 'true' }, resourceName),
-        ])
-      : null,
-  ]);
+  return h(
+    'span',
+    {
+      'data-event-scheduler-compact-content': 'true',
+      class: [
+        'shift-week-event-content',
+        context.mode === 'timeline' ? 'shift-week-event-content--timeline' : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    },
+    [
+      context.mode === 'timeline'
+        ? h('span', { class: 'shift-week-event-content__title-block' }, [
+            h(
+              'span',
+              {
+                class: 'shift-week-event-content__title',
+                'data-event-scheduler-primary': 'true',
+              },
+              context.event.title,
+            ),
+            h(
+              'span',
+              {
+                class: 'shift-week-event-content__kind',
+                'data-event-scheduler-secondary': 'true',
+              },
+              getShiftWeekEventBadge(context.event),
+            ),
+            h(
+              'span',
+              {
+                class: 'shift-week-event-content__time-subtitle',
+                'data-event-scheduler-secondary': 'true',
+              },
+              timeLabel,
+            ),
+          ])
+        : h(
+            'span',
+            {
+              class: 'shift-week-event-content__title',
+              'data-event-scheduler-primary': 'true',
+            },
+            context.event.title,
+          ),
+      context.mode !== 'timeline'
+        ? h(
+            'span',
+            {
+              class: 'shift-week-event-content__details',
+              'data-event-scheduler-secondary': 'true',
+            },
+            [h('span', { class: 'shift-week-event-content__time' }, timeLabel)],
+          )
+        : null,
+      context.mode !== 'timeline'
+        ? h(
+            'span',
+            {
+              class: 'shift-week-event-content__resource',
+              'data-event-scheduler-resource': 'true',
+            },
+            [
+              h(
+                'span',
+                { 'data-event-scheduler-icon': 'true' },
+                avatarTemplate(h, {
+                  className: 'shift-week-event-content__avatar',
+                  value: context.resource?.avatarUrl || resourceName,
+                  label: resourceName,
+                  size: 18,
+                }),
+              ),
+              h(
+                'span',
+                {
+                  class: 'shift-week-event-content__resource-name',
+                  'data-event-scheduler-secondary': 'true',
+                },
+                resourceName,
+              ),
+            ],
+          )
+        : null,
+    ],
+  );
 }
 
 export function getShiftWeekEventBadge(event: EventSchedulerEventEntity) {
@@ -343,12 +457,14 @@ function formatShiftWeekMinutes(minutes: number) {
 }
 
 function getShiftWeekInitials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('') || 'OS';
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join('') || 'OS'
+  );
 }
 
 export const shiftWeekConfig: EventSchedulerConfig = createShiftWeekConfig(
@@ -358,26 +474,84 @@ export const shiftWeekConfig: EventSchedulerConfig = createShiftWeekConfig(
 );
 
 export const shiftResources: EventSchedulerResourceEntity[] = [
-  { id: 'alex', avatarUrl: portrait('leo'), name: 'Alex Kim', role: 'RN', group: 'Ward A', color: 'oklch(0.58 0.17 300)' },
-  { id: 'mina', avatarUrl: portrait('maya'), name: 'Mina Patel', role: 'RN', group: 'Ward A', color: 'oklch(0.58 0.17 158)' },
-  { id: 'sam', avatarUrl: portrait('noah'), name: 'Sam Rivera', role: 'Charge Nurse', group: 'Ward B', color: 'oklch(0.58 0.17 215)' },
-  { id: 'jamie', avatarUrl: portrait('ava'), name: 'Jamie Chen', role: 'Float', group: 'Ward B', color: 'oklch(0.58 0.17 264)' },
+  {
+    id: 'alex',
+    avatarUrl: portrait('leo'),
+    name: 'Alex Kim',
+    role: 'RN',
+    group: 'Ward A',
+    color: 'oklch(0.58 0.17 300)',
+  },
+  {
+    id: 'mina',
+    avatarUrl: portrait('maya'),
+    name: 'Mina Patel',
+    role: 'RN',
+    group: 'Ward A',
+    color: 'oklch(0.58 0.17 158)',
+  },
+  {
+    id: 'sam',
+    avatarUrl: portrait('noah'),
+    name: 'Sam Rivera',
+    role: 'Charge Nurse',
+    group: 'Ward B',
+    color: 'oklch(0.58 0.17 215)',
+  },
+  {
+    id: 'jamie',
+    avatarUrl: portrait('ava'),
+    name: 'Jamie Chen',
+    role: 'Float',
+    group: 'Ward B',
+    color: 'oklch(0.58 0.17 264)',
+  },
 ];
 
 export const shiftWeekTeamMembers: readonly ShiftWeekTeamMember[] = [
-  { id: 'jamie', initials: 'JC', name: 'Jamie Chen', count: 2, color: 'oklch(0.58 0.17 264)' },
-  { id: 'alex', initials: 'AK', name: 'Alex Kim', count: 2, color: 'oklch(0.58 0.17 300)' },
-  { id: 'mina', initials: 'MP', name: 'Mina Patel', count: 3, color: 'oklch(0.58 0.17 158)' },
-  { id: 'sam', initials: 'SR', name: 'Sam Rivera', count: 3, color: 'oklch(0.58 0.17 215)' },
+  {
+    id: 'jamie',
+    initials: 'JC',
+    name: 'Jamie Chen',
+    count: 2,
+    color: 'oklch(0.58 0.17 264)',
+  },
+  {
+    id: 'alex',
+    initials: 'AK',
+    name: 'Alex Kim',
+    count: 2,
+    color: 'oklch(0.58 0.17 300)',
+  },
+  {
+    id: 'mina',
+    initials: 'MP',
+    name: 'Mina Patel',
+    count: 3,
+    color: 'oklch(0.58 0.17 158)',
+  },
+  {
+    id: 'sam',
+    initials: 'SR',
+    name: 'Sam Rivera',
+    count: 3,
+    color: 'oklch(0.58 0.17 215)',
+  },
 ];
 
-export const shiftWeekNewEventStatusOptions: readonly { readonly id: ShiftWeekNewEventForm['status']; readonly label: string }[] = [
+export const shiftWeekNewEventStatusOptions: readonly {
+  readonly id: ShiftWeekNewEventForm['status'];
+  readonly label: string;
+}[] = [
   { id: 'confirmed', label: 'Scheduled' },
   { id: 'pending', label: 'Tentative' },
   { id: 'training', label: 'Training' },
 ];
 
-export const shiftWeekNewEventTypeOptions: readonly { readonly id: ShiftWeekNewEventForm['type']; readonly label: string }[] = [
+export const shiftWeekNewEventTypeOptions: readonly {
+  readonly id: ShiftWeekNewEventForm['type'];
+  readonly label: string;
+}[] = [
   { id: 'scheduled', label: 'Scheduled' },
   { id: 'training', label: 'Training' },
   { id: 'review', label: 'Review' },
@@ -385,7 +559,9 @@ export const shiftWeekNewEventTypeOptions: readonly { readonly id: ShiftWeekNewE
 ];
 
 export function getShiftWeekTeamMember(id: EventSchedulerEntityId | undefined) {
-  return shiftWeekTeamMembers.find((member) => String(member.id) === String(id));
+  return shiftWeekTeamMembers.find(
+    (member) => String(member.id) === String(id),
+  );
 }
 
 export function getShiftWeekNewEventDefaults(
@@ -394,11 +570,13 @@ export function getShiftWeekNewEventDefaults(
 ): ShiftWeekNewEventForm {
   const normalizedAnchor = normalizeShiftWeekAnchorDate(view, anchorDate);
   const date = getDefaultNewEventDate(view, normalizedAnchor);
-  const currentMinutes = currentDemoDate.getHours() * 60 + currentDemoDate.getMinutes();
+  const currentMinutes =
+    currentDemoDate.getHours() * 60 + currentDemoDate.getMinutes();
   const roundedCurrentMinutes = Math.ceil(currentMinutes / 30) * 30;
-  const startMinutes = date === toIsoDate(currentDemoDate)
-    ? Math.min(Math.max(roundedCurrentMinutes, 8 * 60), 16 * 60)
-    : 9 * 60;
+  const startMinutes =
+    date === toIsoDate(currentDemoDate)
+      ? Math.min(Math.max(roundedCurrentMinutes, 8 * 60), 16 * 60)
+      : 9 * 60;
   return {
     title: 'New event',
     date,
@@ -410,13 +588,22 @@ export function getShiftWeekNewEventDefaults(
   };
 }
 
-export function createShiftWeekManualEvent(form: ShiftWeekNewEventForm): EventSchedulerEventEntity {
+export function createShiftWeekManualEvent(
+  form: ShiftWeekNewEventForm,
+): EventSchedulerEventEntity {
   const startMinutes = parseTimeOfDay(form.startTime);
   const rawEndMinutes = parseTimeOfDay(form.endTime);
-  const endMinutes = Math.min(rawEndMinutes > startMinutes ? rawEndMinutes : startMinutes + 30, 23 * 60 + 59);
-  const resource = shiftResources.find((item) => String(item.id) === String(form.resourceId));
+  const endMinutes = Math.min(
+    rawEndMinutes > startMinutes ? rawEndMinutes : startMinutes + 30,
+    23 * 60 + 59,
+  );
+  const resource = shiftResources.find(
+    (item) => String(item.id) === String(form.resourceId),
+  );
   const member = getShiftWeekTeamMember(resource?.id ?? form.resourceId);
-  const typeLabel = shiftWeekNewEventTypeOptions.find((option) => option.id === form.type)?.label ?? 'Scheduled';
+  const typeLabel =
+    shiftWeekNewEventTypeOptions.find((option) => option.id === form.type)
+      ?.label ?? 'Scheduled';
   return {
     id: `manual-event-${createdEventSequence++}`,
     resourceId: form.resourceId,
@@ -439,9 +626,13 @@ export function getShiftWeekTableRows(
       }
       return true;
     })
-    .sort((a, b) => String(a.startDateTime).localeCompare(String(b.startDateTime)))
+    .sort((a, b) =>
+      String(a.startDateTime).localeCompare(String(b.startDateTime)),
+    )
     .map((event) => {
-      const resource = shiftResources.find((item) => String(item.id) === String(event.resourceId));
+      const resource = shiftResources.find(
+        (item) => String(item.id) === String(event.resourceId),
+      );
       const member = getShiftWeekTeamMember(resource?.id);
       const assignee = resource?.name ?? 'Open shift';
       const startDate = toIsoDate(parseIsoDate(event.startDateTime));
@@ -467,7 +658,12 @@ export const shiftEvents: EventSchedulerEventEntity[] = createShiftWeekEvents(
 );
 
 export function createShiftWeekSidebarFilters(): SchedulerSidebarFilters {
-  return {search:'',resourceIds:shiftResources.map(resource=>resource.id),searchScope:'eventsAndResources',includeUnassigned:true};
+  return {
+    search: '',
+    resourceIds: shiftResources.map((resource) => resource.id),
+    searchScope: 'eventsAndResources',
+    includeUnassigned: true,
+  };
 }
 
 export function createShiftWeekConfig(
@@ -476,11 +672,15 @@ export function createShiftWeekConfig(
   calendar: ShiftWeekDemoCalendar = initialShiftWeekCalendar,
   selectedEventIds: readonly EventSchedulerEntityId[] = [],
   highlightedEventIds: readonly EventSchedulerEntityId[] = [],
-  workspaceView: ShiftWeekWorkspaceView = view === 'resource' ? 'resource' : 'calendar',
+  workspaceView: ShiftWeekWorkspaceView = view === 'resource'
+    ? 'resource'
+    : 'calendar',
   sidebarFilters?: SchedulerSidebarFilters,
 ): EventSchedulerConfig {
   const normalizedAnchor = normalizeShiftWeekAnchorDate(view, anchorDate);
-  const highlightedEventIdSet = new Set(highlightedEventIds.map((id) => String(id)));
+  const highlightedEventIdSet = new Set(
+    highlightedEventIds.map((id) => String(id)),
+  );
   const resourceWorkspace = isShiftWeekResourceWorkspace(view, workspaceView);
   const resourceDateRange = resourceWorkspace
     ? getShiftWeekResourceDateRange(view, normalizedAnchor)
@@ -494,7 +694,12 @@ export function createShiftWeekConfig(
     ...shiftWeekBaseConfig,
     view: schedulerView,
     weekStartDate: normalizedAnchor,
-    ...(!resourceWorkspace && workspaceView === 'calendar' ? {selectedDate: anchorDate, ...(sidebarFilters ? {filters:sidebarFilters}: {})} : {}),
+    ...(!resourceWorkspace && workspaceView === 'calendar'
+      ? {
+          selectedDate: anchorDate,
+          ...(sidebarFilters ? { filters: sidebarFilters } : {}),
+        }
+      : {}),
     timeAnnotations: createShiftWeekTimeAnnotations(view, normalizedAnchor),
     ...(resourceDateRange ? { dateRange: resourceDateRange } : {}),
     calendars: createShiftWeekCalendarsConfig(calendar, normalizedAnchor),
@@ -506,42 +711,73 @@ export function createShiftWeekConfig(
     },
     eventProperties: (context) => {
       const baseProperties = shiftWeekBaseConfig.eventProperties?.(context);
-      const searchMatchClass = highlightedEventIdSet.has(String(context.event.id))
+      const searchMatchClass = highlightedEventIdSet.has(
+        String(context.event.id),
+      )
         ? 'shift-week-event--search-match'
         : '';
-      const compactResourceClass = context.duration <= 60
-        ? 'shift-week-event--compact-resource'
-        : '';
+      const compactResourceClass =
+        context.duration <= 60 ? 'shift-week-event--compact-resource' : '';
       return {
         ...baseProperties,
         class: [
           typeof baseProperties?.class === 'string' ? baseProperties.class : '',
           searchMatchClass,
           compactResourceClass,
-        ].filter(Boolean).join(' '),
+        ]
+          .filter(Boolean)
+          .join(' '),
       };
     },
-    ...(resourceWorkspace ? {
-      resourceColumnSize: 190,
-      resourcePanel: typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 650px)').matches
-        ? { initialWidth: '50%' }
-        : undefined,
-      timelineColumnSize: 76,
-      rowSize: 84,
-      columnGrouping: true,
-    } : {}),
+    ...(resourceWorkspace
+      ? {
+          resourceColumnSize: 190,
+          resourcePanel:
+            typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(max-width: 650px)').matches
+              ? { initialWidth: '50%' }
+              : undefined,
+          timelineColumnSize: 76,
+          rowSize: 84,
+          columnGrouping: true,
+        }
+      : {}),
   };
 }
 
 // Informational timeline annotations are independent of booking availability.
-function createShiftWeekTimeAnnotations(view: ShiftWeekDemoView, anchorDate: string) {
+function createShiftWeekTimeAnnotations(
+  view: ShiftWeekDemoView,
+  anchorDate: string,
+) {
   const start = getEventStartDate(view, anchorDate);
   return Array.from({ length: view === 'day' ? 1 : 5 }, (_, day) => {
     const date = addDays(start, day);
     return [
-      { id: `shift-start-${day}`, startDateTime: createDateTime(date, 8 * 60), icon: '⚑', label: 'Shift start', color: '#d97706' },
-      { id: `lunch-${day}`, startDateTime: createDateTime(date, 12 * 60), endDateTime: createDateTime(date, 13 * 60), icon: '☕', label: 'Lunch', color: '#60a5fa' },
-      { id: `staff-training-${day}`, startDateTime: createDateTime(date, 15 * 60), endDateTime: createDateTime(date, 18 * 60), icon: '🎓', label: 'Staff training', color: '#38bdf8' },
+      {
+        id: `shift-start-${day}`,
+        startDateTime: createDateTime(date, 8 * 60),
+        icon: '⚑',
+        label: 'Shift start',
+        color: '#d97706',
+      },
+      {
+        id: `lunch-${day}`,
+        startDateTime: createDateTime(date, 12 * 60),
+        endDateTime: createDateTime(date, 13 * 60),
+        icon: '☕',
+        label: 'Lunch',
+        color: '#60a5fa',
+      },
+      {
+        id: `staff-training-${day}`,
+        startDateTime: createDateTime(date, 15 * 60),
+        endDateTime: createDateTime(date, 18 * 60),
+        icon: '🎓',
+        label: 'Staff training',
+        color: '#38bdf8',
+      },
     ];
   }).flat();
 }
@@ -553,7 +789,11 @@ export function getShiftWeekSearchMatchIds(
   const normalizedQuery = normalizeShiftWeekSearchText(query);
   if (!normalizedQuery) return [];
   return events
-    .filter((event) => normalizeShiftWeekSearchText(getShiftWeekEventSearchText(event)).includes(normalizedQuery))
+    .filter((event) =>
+      normalizeShiftWeekSearchText(getShiftWeekEventSearchText(event)).includes(
+        normalizedQuery,
+      ),
+    )
     .map((event) => event.id);
 }
 
@@ -570,7 +810,7 @@ export function createShiftWeekDataset(
     week = addDays(week, 7)
   ) {
     result.push(
-      ...createShiftWeekEvents('week', week).map(event => ({
+      ...createShiftWeekEvents('week', week).map((event) => ({
         ...event,
         id: `seed:${week}:${event.id}`,
       })),
@@ -591,14 +831,14 @@ export function createShiftWeekDataset(
   for (let month = 0; month < 12; month++) {
     const date = addMonths(start, month);
     result.push(
-      ...createCalendarScenarioEvents('month', date).map(event => ({
+      ...createCalendarScenarioEvents('month', date).map((event) => ({
         ...event,
         id: `seed:${date}:${event.id}`,
       })),
     );
   }
   result.push(
-    ...createCalendarScenarioEvents('year', start).map(event => ({
+    ...createCalendarScenarioEvents('year', start).map((event) => ({
       ...event,
       id: `seed:${start}:${event.id}`,
     })),
@@ -606,7 +846,10 @@ export function createShiftWeekDataset(
   return result;
 }
 
-export function createShiftWeekEvents(view: ShiftWeekDemoView, anchorDate: string): EventSchedulerEventEntity[] {
+export function createShiftWeekEvents(
+  view: ShiftWeekDemoView,
+  anchorDate: string,
+): EventSchedulerEventEntity[] {
   const startDate = getEventStartDate(view, anchorDate);
   const rotation = getShiftWeekEventRotation(startDate);
   const events: EventSchedulerEventEntity[] = [
@@ -614,8 +857,16 @@ export function createShiftWeekEvents(view: ShiftWeekDemoView, anchorDate: strin
       id: 'shift-alex-mon-morning',
       resourceId: 'jamie',
       title: rotation.morningTitle,
-      startDateTime: createDateTimeFromTimeOfDay(startDate, rotation.morningStart, rotation.morningDay),
-      endDateTime: createDateTimeFromTimeOfDay(startDate, rotation.morningEnd, rotation.morningDay),
+      startDateTime: createDateTimeFromTimeOfDay(
+        startDate,
+        rotation.morningStart,
+        rotation.morningDay,
+      ),
+      endDateTime: createDateTimeFromTimeOfDay(
+        startDate,
+        rotation.morningEnd,
+        rotation.morningDay,
+      ),
       status: 'confirmed',
       color: 'oklch(0.58 0.17 264)',
     },
@@ -623,8 +874,16 @@ export function createShiftWeekEvents(view: ShiftWeekDemoView, anchorDate: strin
       id: 'shift-alex-mon-conflict',
       resourceId: 'alex',
       title: rotation.coverTitle,
-      startDateTime: createDateTimeFromTimeOfDay(startDate, rotation.coverStart, rotation.coverDay),
-      endDateTime: createDateTimeFromTimeOfDay(startDate, rotation.coverEnd, rotation.coverDay),
+      startDateTime: createDateTimeFromTimeOfDay(
+        startDate,
+        rotation.coverStart,
+        rotation.coverDay,
+      ),
+      endDateTime: createDateTimeFromTimeOfDay(
+        startDate,
+        rotation.coverEnd,
+        rotation.coverDay,
+      ),
       status: 'pending',
       color: 'oklch(0.58 0.17 300)',
       notes: 'Overlapping events demonstrate stacked scheduling.',
@@ -633,8 +892,16 @@ export function createShiftWeekEvents(view: ShiftWeekDemoView, anchorDate: strin
       id: 'shift-mina-tue',
       resourceId: 'alex',
       title: rotation.recoveryTitle,
-      startDateTime: createDateTimeFromTimeOfDay(startDate, rotation.recoveryStart, rotation.recoveryDay),
-      endDateTime: createDateTimeFromTimeOfDay(startDate, rotation.recoveryEnd, rotation.recoveryDay),
+      startDateTime: createDateTimeFromTimeOfDay(
+        startDate,
+        rotation.recoveryStart,
+        rotation.recoveryDay,
+      ),
+      endDateTime: createDateTimeFromTimeOfDay(
+        startDate,
+        rotation.recoveryEnd,
+        rotation.recoveryDay,
+      ),
       status: 'pending',
       color: 'oklch(0.58 0.17 14)',
     },
@@ -642,8 +909,16 @@ export function createShiftWeekEvents(view: ShiftWeekDemoView, anchorDate: strin
       id: 'shift-sam-locked',
       resourceId: 'sam',
       title: rotation.chargeTitle,
-      startDateTime: createDateTimeFromTimeOfDay(startDate, rotation.chargeStart, rotation.chargeDay),
-      endDateTime: createDateTimeFromTimeOfDay(startDate, rotation.chargeEnd, rotation.chargeDay),
+      startDateTime: createDateTimeFromTimeOfDay(
+        startDate,
+        rotation.chargeStart,
+        rotation.chargeDay,
+      ),
+      endDateTime: createDateTimeFromTimeOfDay(
+        startDate,
+        rotation.chargeEnd,
+        rotation.chargeDay,
+      ),
       status: 'locked',
       locked: true,
       color: 'oklch(0.58 0.17 215)',
@@ -652,8 +927,16 @@ export function createShiftWeekEvents(view: ShiftWeekDemoView, anchorDate: strin
       id: 'shift-jamie-training',
       resourceId: 'mina',
       title: rotation.trainingTitle,
-      startDateTime: createDateTimeFromTimeOfDay(startDate, rotation.trainingStart, rotation.trainingDay),
-      endDateTime: createDateTimeFromTimeOfDay(startDate, rotation.trainingEnd, rotation.trainingDay),
+      startDateTime: createDateTimeFromTimeOfDay(
+        startDate,
+        rotation.trainingStart,
+        rotation.trainingDay,
+      ),
+      endDateTime: createDateTimeFromTimeOfDay(
+        startDate,
+        rotation.trainingEnd,
+        rotation.trainingDay,
+      ),
       status: 'training',
       color: 'oklch(0.58 0.17 158)',
     },
@@ -666,17 +949,103 @@ export function createShiftWeekEvents(view: ShiftWeekDemoView, anchorDate: strin
 
 // Keep the first visible day populated, with short appointments, long training,
 // tentative cover and a protected handoff. Dates follow navigation in every view.
-function createDailyShowcaseEvents(view: ShiftWeekDemoView, startDate: string): EventSchedulerEventEntity[] {
+function createDailyShowcaseEvents(
+  view: ShiftWeekDemoView,
+  startDate: string,
+): EventSchedulerEventEntity[] {
   const scenarios = [
-    { resourceId: 'alex', title: 'Patient rounds', progress: 65, start: 8 * 60, end: 10 * 60, type: 'appointment', status: 'confirmed', color: '#2563eb' },
-    { resourceId: 'mina', title: 'Clinical skills lab', progress: 40, start: 9 * 60, end: 11 * 60 + 30, type: 'training', status: 'training', color: '#047857' },
-    { resourceId: 'sam', title: 'Ward handoff', start: 8 * 60, end: 9 * 60, type: 'handoff', status: 'locked', color: '#475569', locked: true },
-    { resourceId: 'jamie', title: 'Float coverage', progress: 25, start: 13 * 60, end: 16 * 60, type: 'coverage', status: 'pending', color: '#a16207' },
-    { resourceId: 'alex', title: 'Consultation', start: 13 * 60, end: 14 * 60 + 30, type: 'appointment', status: 'confirmed', color: '#7c3aed' },
-    { resourceId: 'mina', title: 'Lunch', start: 12 * 60, end: 13 * 60, type: 'break', status: 'confirmed', color: '#64748b' },
-    { resourceId: 'sam', title: 'Team briefing', start: 10 * 60, end: 12 * 60, type: 'briefing', readonly: true, appearance: 'line' as const, icon: '👥', status: 'confirmed', color: '#ef4444' },
-    { resourceId: 'mina', title: 'Wellbeing break', start: 13 * 60, end: 15 * 60, type: 'wellbeing', readonly: true, appearance: 'line' as const, icon: '☕', status: 'confirmed', color: '#ef4444' },
-    { resourceId: 'sam', title: 'Coverage review', progress: 80, start: 14 * 60, end: 16 * 60, type: 'appointment', status: 'confirmed', color: '#0369a1' },
+    {
+      resourceId: 'alex',
+      title: 'Patient rounds',
+      progress: 65,
+      start: 8 * 60,
+      end: 10 * 60,
+      type: 'appointment',
+      status: 'confirmed',
+      color: '#2563eb',
+    },
+    {
+      resourceId: 'mina',
+      title: 'Clinical skills lab',
+      progress: 40,
+      start: 9 * 60,
+      end: 11 * 60 + 30,
+      type: 'training',
+      status: 'training',
+      color: '#047857',
+    },
+    {
+      resourceId: 'sam',
+      title: 'Ward handoff',
+      start: 8 * 60,
+      end: 9 * 60,
+      type: 'handoff',
+      status: 'locked',
+      color: '#475569',
+      locked: true,
+    },
+    {
+      resourceId: 'jamie',
+      title: 'Float coverage',
+      progress: 25,
+      start: 13 * 60,
+      end: 16 * 60,
+      type: 'coverage',
+      status: 'pending',
+      color: '#a16207',
+    },
+    {
+      resourceId: 'alex',
+      title: 'Consultation',
+      start: 13 * 60,
+      end: 14 * 60 + 30,
+      type: 'appointment',
+      status: 'confirmed',
+      color: '#7c3aed',
+    },
+    {
+      resourceId: 'mina',
+      title: 'Lunch',
+      start: 12 * 60,
+      end: 13 * 60,
+      type: 'break',
+      status: 'confirmed',
+      color: '#64748b',
+    },
+    {
+      resourceId: 'sam',
+      title: 'Team briefing',
+      start: 10 * 60,
+      end: 12 * 60,
+      type: 'briefing',
+      readonly: true,
+      appearance: 'line' as const,
+      icon: '👥',
+      status: 'confirmed',
+      color: '#ef4444',
+    },
+    {
+      resourceId: 'mina',
+      title: 'Wellbeing break',
+      start: 13 * 60,
+      end: 15 * 60,
+      type: 'wellbeing',
+      readonly: true,
+      appearance: 'line' as const,
+      icon: '☕',
+      status: 'confirmed',
+      color: '#ef4444',
+    },
+    {
+      resourceId: 'sam',
+      title: 'Coverage review',
+      progress: 80,
+      start: 14 * 60,
+      end: 16 * 60,
+      type: 'appointment',
+      status: 'confirmed',
+      color: '#0369a1',
+    },
   ];
   return Array.from({ length: view === 'day' ? 1 : 5 }, (_, day) =>
     scenarios.map(({ start, end, ...scenario }, index) => ({
@@ -711,20 +1080,25 @@ export function reassignShiftWeekEvent(
   if (nextResourceId === undefined) {
     return events;
   }
-  return events.map((event) => String(event.id) === String(detail.eventId)
-    ? {
-      ...event,
-      resourceId: nextResourceId,
-      resourceIds: undefined,
-    }
-    : event);
+  return events.map((event) =>
+    String(event.id) === String(detail.eventId)
+      ? {
+          ...event,
+          resourceId: nextResourceId,
+          resourceIds: undefined,
+        }
+      : event,
+  );
 }
 
 export function getTodayAnchorDate(view: ShiftWeekDemoView): string {
   return normalizeShiftWeekAnchorDate(view, toIsoDate(currentDemoDate));
 }
 
-export function normalizeShiftWeekAnchorDate(view: ShiftWeekDemoView, date: string): string {
+export function normalizeShiftWeekAnchorDate(
+  view: ShiftWeekDemoView,
+  date: string,
+): string {
   const parsed = parseIsoDate(date);
   if (view === 'week' || view === 'resource') {
     return getWeekStartIsoDate(parsed);
@@ -738,7 +1112,11 @@ export function normalizeShiftWeekAnchorDate(view: ShiftWeekDemoView, date: stri
   return toIsoDate(parsed);
 }
 
-export function navigateShiftWeekAnchorDate(view: ShiftWeekDemoView, anchorDate: string, direction: -1 | 1): string {
+export function navigateShiftWeekAnchorDate(
+  view: ShiftWeekDemoView,
+  anchorDate: string,
+  direction: -1 | 1,
+): string {
   const normalized = normalizeShiftWeekAnchorDate(view, anchorDate);
   if (view === 'day') {
     return addDays(normalized, direction);
@@ -753,26 +1131,41 @@ export function navigateShiftWeekAnchorDate(view: ShiftWeekDemoView, anchorDate:
   return addDays(normalized, direction * 7);
 }
 
-export function getShiftWeekRangeTitle(view: ShiftWeekDemoView, anchorDate: string): string {
+export function getShiftWeekRangeTitle(
+  view: ShiftWeekDemoView,
+  anchorDate: string,
+): string {
   const normalized = normalizeShiftWeekAnchorDate(view, anchorDate);
   if (view === 'month') {
     return formatMonthTitle(normalized);
   }
-  if (view === 'year') return new Intl.DateTimeFormat('en-US',{year:'numeric',timeZone:'UTC'}).format(parseIsoDate(normalized));
+  if (view === 'year')
+    return new Intl.DateTimeFormat('en-US', {
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(parseIsoDate(normalized));
   if (view === 'day') {
     return formatDateTitle(normalized);
   }
   return formatDateRangeTitle(normalized, addDays(normalized, 6));
 }
 
-export function getShiftWeekSubtitle(anchorDate: string, view: ShiftWeekDemoView = 'week'): string {
+export function getShiftWeekSubtitle(
+  anchorDate: string,
+  view: ShiftWeekDemoView = 'week',
+): string {
   if (view === 'month') return 'Calendar month';
   if (view === 'year') return '';
   return `Week ${getIsoWeekNumber(parseIsoDate(anchorDate))}`;
 }
 
-export function getShiftWeekCalendarDescription(calendar: ShiftWeekDemoCalendar): string {
-  return shiftWeekCalendarOptions.find((option) => option.id === calendar)?.description ?? '';
+export function getShiftWeekCalendarDescription(
+  calendar: ShiftWeekDemoCalendar,
+): string {
+  return (
+    shiftWeekCalendarOptions.find((option) => option.id === calendar)
+      ?.description ?? ''
+  );
 }
 
 function createShiftWeekCalendarsConfig(
@@ -780,7 +1173,9 @@ function createShiftWeekCalendarsConfig(
   anchorDate: string,
 ): NonNullable<EventSchedulerConfig['calendars']> {
   const calendars = createShiftWeekCalendarEntities(anchorDate);
-  const selected = shiftWeekCalendarOptions.find((option) => option.id === calendar) ?? shiftWeekCalendarOptions[0];
+  const selected =
+    shiftWeekCalendarOptions.find((option) => option.id === calendar) ??
+    shiftWeekCalendarOptions[0];
   return {
     primaryCalendarId: selected.calendarId,
     className: 'hospital-calendar-closed',
@@ -788,7 +1183,9 @@ function createShiftWeekCalendarsConfig(
   };
 }
 
-function createShiftWeekCalendarEntities(anchorDate: string): readonly CalendarEntity[] {
+function createShiftWeekCalendarEntities(
+  anchorDate: string,
+): readonly CalendarEntity[] {
   return [
     {
       ...DEFAULT_CALENDAR,
@@ -808,13 +1205,21 @@ function createShiftWeekCalendarEntities(anchorDate: string): readonly CalendarE
       id: 1003,
       name: 'Training Calendar',
       workingDays: [1, 2, 3, 4, 5, 6],
-      holidays: [addDays(getWeekStartIsoDate(parseIsoDate(anchorDate)), 2) as CalendarEntity['holidays'][number]],
+      holidays: [
+        addDays(
+          getWeekStartIsoDate(parseIsoDate(anchorDate)),
+          2,
+        ) as CalendarEntity['holidays'][number],
+      ],
       workingHours: { start: '10:00', end: '16:00' },
     },
   ];
 }
 
-function getEventStartDate(view: ShiftWeekDemoView, anchorDate: string): string {
+function getEventStartDate(
+  view: ShiftWeekDemoView,
+  anchorDate: string,
+): string {
   if (view === 'day') {
     return normalizeShiftWeekAnchorDate(view, anchorDate);
   }
@@ -827,19 +1232,28 @@ function getEventStartDate(view: ShiftWeekDemoView, anchorDate: string): string 
   return getWeekStartIsoDate(parseIsoDate(anchorDate));
 }
 
-function getDefaultNewEventDate(view: ShiftWeekDemoView, normalizedAnchor: string): string {
+function getDefaultNewEventDate(
+  view: ShiftWeekDemoView,
+  normalizedAnchor: string,
+): string {
   const today = toIsoDate(currentDemoDate);
   if (view === 'day') {
     return normalizedAnchor;
   }
   if (view === 'month') {
-    return today.startsWith(normalizedAnchor.slice(0, 8)) ? today : normalizedAnchor;
+    return today.startsWith(normalizedAnchor.slice(0, 8))
+      ? today
+      : normalizedAnchor;
   }
   if (view === 'year') {
-    return today.startsWith(normalizedAnchor.slice(0, 4)) ? today : normalizedAnchor;
+    return today.startsWith(normalizedAnchor.slice(0, 4))
+      ? today
+      : normalizedAnchor;
   }
   const endDate = addDays(normalizedAnchor, 6);
-  return today >= normalizedAnchor && today <= endDate ? today : normalizedAnchor;
+  return today >= normalizedAnchor && today <= endDate
+    ? today
+    : normalizedAnchor;
 }
 
 function createCalendarScenarioEvents(
@@ -849,7 +1263,9 @@ function createCalendarScenarioEvents(
   if (view === 'year') {
     const year = Number(periodStart.slice(0, 4));
     return Array.from({ length: 12 }, (_, monthIndex) => {
-      const date = toIsoDate(new Date(Date.UTC(year, monthIndex, 8 + (monthIndex % 3) * 5)));
+      const date = toIsoDate(
+        new Date(Date.UTC(year, monthIndex, 8 + (monthIndex % 3) * 5)),
+      );
       return {
         id: `year-indicator-${monthIndex + 1}`,
         resourceId: shiftResources[monthIndex % shiftResources.length]?.id,
@@ -879,7 +1295,14 @@ function createCalendarScenarioEvents(
     ...Array.from({ length: 6 }, (_, index) => ({
       id: `calendar-dense-${index + 1}`,
       resourceId: shiftResources[index % shiftResources.length]?.id,
-      title: ['Team huddle', 'Coverage review', 'Patient round', 'Training', 'Handoff', 'Audit'][index],
+      title: [
+        'Team huddle',
+        'Coverage review',
+        'Patient round',
+        'Training',
+        'Handoff',
+        'Audit',
+      ][index],
       startDateTime: createDateTime(denseDate, (8 + index) * 60),
       endDateTime: createDateTime(denseDate, (9 + index) * 60),
       status: index === 4 ? 'pending' : 'confirmed',
@@ -972,22 +1395,30 @@ function getShiftWeekEventRotation(startDate: string) {
   };
 }
 
-function getNextShiftResourceId(currentResourceId: EventSchedulerEventEntity['resourceId']) {
+function getNextShiftResourceId(
+  currentResourceId: EventSchedulerEventEntity['resourceId'],
+) {
   if (!shiftResources.length) return undefined;
-  const currentIndex = shiftResources.findIndex((resource) => String(resource.id) === String(currentResourceId));
-  const nextIndex = currentIndex >= 0
-    ? (currentIndex + 1) % shiftResources.length
-    : 0;
+  const currentIndex = shiftResources.findIndex(
+    (resource) => String(resource.id) === String(currentResourceId),
+  );
+  const nextIndex =
+    currentIndex >= 0 ? (currentIndex + 1) % shiftResources.length : 0;
   return shiftResources[nextIndex]?.id;
 }
 
 function formatDateRangeTitle(startDate: string, endDate: string): string {
   const start = parseIsoDate(startDate);
   const end = parseIsoDate(endDate);
-  const sameMonth = start.getUTCFullYear() === end.getUTCFullYear() && start.getUTCMonth() === end.getUTCMonth();
+  const sameMonth =
+    start.getUTCFullYear() === end.getUTCFullYear() &&
+    start.getUTCMonth() === end.getUTCMonth();
   const sameYear = start.getUTCFullYear() === end.getUTCFullYear();
   if (sameMonth) {
-    const month = start.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+    const month = start.toLocaleDateString('en-US', {
+      month: 'short',
+      timeZone: 'UTC',
+    });
     return `${month} ${start.getUTCDate()} – ${end.getUTCDate()}, ${end.getUTCFullYear()}`;
   }
   const startOptions: Intl.DateTimeFormatOptions = sameMonth
@@ -1019,35 +1450,80 @@ function formatTableDate(dateTime: string): string {
   });
 }
 
-const renderShiftWeekTableEventCell: CellTemplate = (h, { model }: CellTemplateProp) => {
+const renderShiftWeekTableEventCell: CellTemplate = (
+  h,
+  { model }: CellTemplateProp,
+) => {
   const row = model as ShiftWeekTableRow;
   return h('span', { class: 'event-scheduler-shift-week-table__event' }, [
-    h('span', { class: 'event-scheduler-shift-week-table__swatch', style: { '--shift-week-avatar-color': row.color } }),
+    h('span', {
+      class: 'event-scheduler-shift-week-table__swatch',
+      style: { '--shift-week-avatar-color': row.color },
+    }),
     h('span', { class: 'event-scheduler-shift-week-table__text' }, row.title),
   ]);
 };
 
-const renderShiftWeekTableDateCell: CellTemplate = (h, { model }: CellTemplateProp) => {
+const renderShiftWeekTableDateCell: CellTemplate = (
+  h,
+  { model }: CellTemplateProp,
+) => {
   const row = model as ShiftWeekTableRow;
-  return h('span', { class: 'event-scheduler-shift-week-table__text' }, row.dateLabel);
+  return h(
+    'span',
+    { class: 'event-scheduler-shift-week-table__text' },
+    row.dateLabel,
+  );
 };
 
-const renderShiftWeekTableAssigneeCell: CellTemplate = (h, { model }: CellTemplateProp) => {
+const renderShiftWeekTableAssigneeCell: CellTemplate = (
+  h,
+  { model }: CellTemplateProp,
+) => {
   const row = model as ShiftWeekTableRow;
   return h('span', { class: 'event-scheduler-shift-week-table__person' }, [
-    avatarTemplate(h, { className: 'event-scheduler-shift-week-table__avatar', value: row.avatarUrl || row.assignee, label: row.assignee, size: 24 }),
-    h('span', { class: 'event-scheduler-shift-week-table__text' }, row.assignee),
+    avatarTemplate(h, {
+      className: 'event-scheduler-shift-week-table__avatar',
+      value: row.avatarUrl || row.assignee,
+      label: row.assignee,
+      size: 24,
+    }),
+    h(
+      'span',
+      { class: 'event-scheduler-shift-week-table__text' },
+      row.assignee,
+    ),
   ]);
 };
 
-const renderShiftWeekTableBadgeCell: CellTemplate = (h, { model, value }: CellTemplateProp) => {
+const renderShiftWeekTableBadgeCell: CellTemplate = (
+  h,
+  { model, value }: CellTemplateProp,
+) => {
   const row = model as ShiftWeekTableRow;
-  return h('span', { class: 'event-scheduler-shift-week-table__badge', style: { '--shift-week-avatar-color': row.color } }, String(value ?? ''));
+  return h(
+    'span',
+    {
+      class: 'event-scheduler-shift-week-table__badge',
+      style: { '--shift-week-avatar-color': row.color },
+    },
+    String(value ?? ''),
+  );
 };
 
-const renderShiftWeekTableStatusCell: CellTemplate = (h, { model }: CellTemplateProp) => {
+const renderShiftWeekTableStatusCell: CellTemplate = (
+  h,
+  { model }: CellTemplateProp,
+) => {
   const row = model as ShiftWeekTableRow;
-  return h('span', { class: 'event-scheduler-shift-week-table__status', style: { '--shift-week-avatar-color': row.color } }, row.status);
+  return h(
+    'span',
+    {
+      class: 'event-scheduler-shift-week-table__status',
+      style: { '--shift-week-avatar-color': row.color },
+    },
+    row.status,
+  );
 };
 
 export function getShiftWeekTableColumns(): ColumnRegular[] {
@@ -1069,7 +1545,12 @@ export function getShiftWeekTableColumns(): ColumnRegular[] {
       name: 'Time',
       prop: 'time',
       filter: ['string'],
-      cellTemplate: (h, { value }) => h('span', { class: 'event-scheduler-shift-week-table__time' }, String(value ?? '')),
+      cellTemplate: (h, { value }) =>
+        h(
+          'span',
+          { class: 'event-scheduler-shift-week-table__time' },
+          String(value ?? ''),
+        ),
     },
     {
       name: 'Assignee',
@@ -1104,7 +1585,9 @@ function formatShiftWeekStatus(event: EventSchedulerEventEntity): string {
 }
 
 function getShiftWeekEventSearchText(event: EventSchedulerEventEntity): string {
-  const resource = shiftResources.find((item) => String(item.id) === String(event.resourceId));
+  const resource = shiftResources.find(
+    (item) => String(item.id) === String(event.resourceId),
+  );
   const member = getShiftWeekTeamMember(resource?.id);
   const title = event.title ?? '';
   return [
@@ -1121,7 +1604,9 @@ function getShiftWeekEventSearchText(event: EventSchedulerEventEntity): string {
     formatShiftWeekStatus(event),
     event.status,
     event.notes,
-  ].filter(Boolean).join(' ');
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 
 function normalizeShiftWeekSearchText(value: string) {
