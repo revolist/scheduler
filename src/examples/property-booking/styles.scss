@@ -6,10 +6,9 @@
   --booking-text: var(--rv-ui-text);
   --booking-muted: var(--rv-ui-text-muted);
   color: var(--booking-text);
-  font:
-    14px/1.5 Inter,
-    system-ui,
-    sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  font-family: inherit;
   min-width: 0;
   border: 0;
   border-radius: 0;

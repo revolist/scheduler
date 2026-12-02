@@ -1,3 +1,8 @@
+import commentsIcon from '@fortawesome/fontawesome-free/svgs/solid/comments.svg?raw';
+import lightbulbIcon from '@fortawesome/fontawesome-free/svgs/solid/lightbulb.svg?raw';
+import listCheckIcon from '@fortawesome/fontawesome-free/svgs/solid/list-check.svg?raw';
+import penRulerIcon from '@fortawesome/fontawesome-free/svgs/solid/pen-ruler.svg?raw';
+import rocketIcon from '@fortawesome/fontawesome-free/svgs/solid/rocket.svg?raw';
 import { calendarAvatars } from './avatars';
 import { avatarTemplate } from '@revolist/ui';
 import { parseDateTime } from './calendar-range';
@@ -6,6 +11,14 @@ import type {
   EventSchedulerEventEntity,
   EventSchedulerResourceEntity,
 } from '@revolist/scheduler';
+
+const eventIcons = new Map([
+  ['fa-comments', commentsIcon],
+  ['fa-lightbulb', lightbulbIcon],
+  ['fa-list-check', listCheckIcon],
+  ['fa-pen-ruler', penRulerIcon],
+  ['fa-rocket', rocketIcon],
+]);
 
 export const initialDate = '2026-01-02';
 export const resources: readonly EventSchedulerResourceEntity[] = [
@@ -113,8 +126,9 @@ export function eventCustomization(): EventSchedulerConfig['customization'] {
   return {
     events: {
       style: ({ event }) => eventStyle(event),
-      content: (h, { event, start, mode }) =>
-        h('div', { class: 'calendar-multiassign__event-content' }, [
+      content: (h, { event, start, mode }) => {
+        const icon = eventIcons.get(event.icon ?? '');
+        return h('div', { class: 'calendar-multiassign__event-content' }, [
           h(
             'span',
             {
@@ -124,10 +138,13 @@ export function eventCustomization(): EventSchedulerConfig['customization'] {
             eventTime(start),
           ),
           h('span', { class: 'calendar-multiassign__event-title' }, [
-            h('i', {
-              class: `calendar-multiassign__event-icon fa-solid ${event.icon ?? ''}`,
-              'aria-hidden': 'true',
-            }),
+            icon
+              ? h('span', {
+                  class: 'calendar-multiassign__event-icon',
+                  'aria-hidden': 'true',
+                  innerHTML: icon,
+                })
+              : null,
             event.title,
           ]),
           mode !== 'calendar'
@@ -146,7 +163,8 @@ export function eventCustomization(): EventSchedulerConfig['customization'] {
                 ),
               )
             : null,
-        ]),
+        ]);
+      },
     },
   };
 }

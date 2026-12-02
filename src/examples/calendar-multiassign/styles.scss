@@ -139,6 +139,18 @@
   &__event-icon {
     float: right;
     margin-left: 4px;
+    color: color-mix(
+      in srgb,
+      var(--calendar-event-color) 60%,
+      var(--event-scheduler-event-bg)
+    );
+
+    svg {
+      display: block;
+      width: 1em;
+      height: 1em;
+      fill: currentColor;
+    }
   }
   &__avatars {
     display: flex;
