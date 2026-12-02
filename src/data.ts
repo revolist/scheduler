@@ -521,7 +521,15 @@ export function createShiftWeekConfig(
         ].filter(Boolean).join(' '),
       };
     },
-    ...(resourceWorkspace ? { resourceColumnSize: 190, timelineColumnSize: 76, rowSize: 84, columnGrouping: true } : {}),
+    ...(resourceWorkspace ? {
+      resourceColumnSize: 190,
+      resourcePanel: typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 650px)').matches
+        ? { initialWidth: '50%' }
+        : undefined,
+      timelineColumnSize: 76,
+      rowSize: 84,
+      columnGrouping: true,
+    } : {}),
   };
 }
 
