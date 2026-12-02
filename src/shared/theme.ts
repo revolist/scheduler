@@ -50,7 +50,7 @@ export function currentTheme() {
 
 export function currentThemeVue() {
   const isDark = ref(isDarkTheme());
-  const disconnect = observeCurrentTheme(value => {
+  const disconnect = observeCurrentTheme((value) => {
     isDark.value = value;
   });
   onScopeDispose(disconnect);

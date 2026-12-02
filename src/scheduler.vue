@@ -1,9 +1,25 @@
 <template>
   <Teleport v-if="workspaceTarget" :to="workspaceTarget">
-    <SegmentedSwitch :value="workspaceView" :options="workspaceOptions" aria-label="Scheduler workspace" @update:model-value="setWorkspace" />
+    <SegmentedSwitch
+      :value="workspaceView"
+      :options="workspaceOptions"
+      aria-label="Scheduler workspace"
+      @update:model-value="setWorkspace"
+    />
   </Teleport>
-  <section class="event-scheduler-shift-week-demo" :class="{'event-scheduler-shift-week-demo--calendar':workspaceView === 'calendar', 'event-scheduler-shift-week-demo--external-workspace': !!workspaceTarget}">
-    <revogr-scheduler-sidebar v-if="workspaceView === 'calendar'" :model.prop="sidebarModel" @scheduler-sidebar-date-change="handleSidebarDate" @scheduler-sidebar-filter-change="handleSidebarFilters" />
+  <section
+    class="event-scheduler-shift-week-demo"
+    :class="{
+      'event-scheduler-shift-week-demo--calendar': workspaceView === 'calendar',
+      'event-scheduler-shift-week-demo--external-workspace': !!workspaceTarget,
+    }"
+  >
+    <revogr-scheduler-sidebar
+      v-if="workspaceView === 'calendar'"
+      :model.prop="sidebarModel"
+      @scheduler-sidebar-date-change="handleSidebarDate"
+      @scheduler-sidebar-filter-change="handleSidebarFilters"
+    />
     <div class="event-scheduler-shift-week-main">
       <revogr-scheduler-header
         :model.prop="headerModel"
@@ -12,7 +28,10 @@
         @scheduler-header-view-change="handleHeaderViewChange"
         @scheduler-header-workspace-change="handleHeaderWorkspaceChange"
       />
-      <div v-if="workspaceView === 'table'" class="event-scheduler-table-workspace">
+      <div
+        v-if="workspaceView === 'table'"
+        class="event-scheduler-table-workspace"
+      >
         <RevoGrid
           class="event-scheduler-shift-week-table"
           hide-attribution
@@ -42,8 +61,12 @@
           @event-scheduler-event-deleted="handleSchedulerEvents"
           @event-scheduler-before-event-select="handleBeforeEventSelect"
           @event-scheduler-navigate-request="handleNavigateRequest"
-          @event-scheduler-open-shift-assign-request="handleOpenShiftAssignRequest"
-          @event-scheduler-resource-reassign-request="handleResourceReassignRequest"
+          @event-scheduler-open-shift-assign-request="
+            handleOpenShiftAssignRequest
+          "
+          @event-scheduler-resource-reassign-request="
+            handleResourceReassignRequest
+          "
           @event-scheduler-view-request="handleViewRequest"
         />
       </template>
@@ -60,8 +83,20 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import RevoGrid from '@revolist/vue3-datagrid';
 import { SegmentedSwitch } from '@revolist/ui/vue';
-import { EventSchedulerPlugin, type EventSchedulerEntityId, type EventSchedulerEventEntity, type EventSchedulerEventSelectedDetail, type EventSchedulerOpenShiftAssignRequestDetail, type EventSchedulerResourceReassignRequestDetail } from '@revolist/scheduler';
-import { AdvanceFilterPlugin, ColumnStretchPlugin, GridConfiguratorPlugin, RowOddPlugin } from '@revolist/revogrid-pro';
+import {
+  EventSchedulerPlugin,
+  type EventSchedulerEntityId,
+  type EventSchedulerEventEntity,
+  type EventSchedulerEventSelectedDetail,
+  type EventSchedulerOpenShiftAssignRequestDetail,
+  type EventSchedulerResourceReassignRequestDetail,
+} from '@revolist/scheduler';
+import {
+  AdvanceFilterPlugin,
+  ColumnStretchPlugin,
+  GridConfiguratorPlugin,
+  RowOddPlugin,
+} from '@revolist/revogrid-pro';
 import { currentTheme, observeCurrentTheme } from './shared/theme';
 import {
   createShiftWeekAssignedOpenShift,
@@ -124,12 +159,19 @@ onMounted(() => {
 onBeforeUnmount(() => disconnectTheme?.());
 
 const plugins = [EventSchedulerPlugin];
-const tablePlugins = [AdvanceFilterPlugin, ColumnStretchPlugin, GridConfiguratorPlugin, RowOddPlugin];
+const tablePlugins = [
+  AdvanceFilterPlugin,
+  ColumnStretchPlugin,
+  GridConfiguratorPlugin,
+  RowOddPlugin,
+];
 const tableConfigurator = { miniMode: true, resizable: true };
 const tableColumns = getShiftWeekTableColumns();
 const columns = getShiftWeekResourceColumns();
 const activeView = ref<ShiftWeekDemoView>(initialShiftWeekDemoView);
-const workspaceView = ref<ShiftWeekWorkspaceView>(initialShiftWeekWorkspaceView);
+const workspaceView = ref<ShiftWeekWorkspaceView>(
+  initialShiftWeekWorkspaceView,
+);
 const anchorDate = ref(initialShiftWeekAnchorDate);
 const activeCalendar = ref<ShiftWeekDemoCalendar>(initialShiftWeekCalendar);
 const selectedEventIds = ref<readonly EventSchedulerEntityId[]>([]);
@@ -142,25 +184,44 @@ const newEventTypeOptions = shiftWeekNewEventTypeOptions;
 const newEventForm = ref<ShiftWeekNewEventForm | null>(null);
 const schedulerEvents = ref(createShiftWeekDataset(anchorDate.value));
 const resources = ref(shiftResources.map((resource) => ({ ...resource })));
-const filteredTableRows = computed(() => getShiftWeekTableRows(schedulerEvents.value));
+const filteredTableRows = computed(() =>
+  getShiftWeekTableRows(schedulerEvents.value),
+);
 const sidebarFilters = ref(createShiftWeekSidebarFilters());
-const schedulerConfig = computed(() => createShiftWeekConfig(
-  activeView.value,
-  anchorDate.value,
-  activeCalendar.value,
-  selectedEventIds.value,
-  [],
-  workspaceView.value,
-  sidebarFilters.value,
-));
-const sidebarModel = computed(()=>({date:anchorDate.value,events:schedulerEvents.value,resources:resources.value,config:schedulerConfig.value,search:sidebarFilters.value.search,selectedResourceIds:sidebarFilters.value.resourceIds}));
-function handleSidebarDate(event:CustomEvent<{date:string}>) {
-  anchorDate.value=event.detail.date;
-  selectedEventIds.value=[];
+const schedulerConfig = computed(() =>
+  createShiftWeekConfig(
+    activeView.value,
+    anchorDate.value,
+    activeCalendar.value,
+    selectedEventIds.value,
+    [],
+    workspaceView.value,
+    sidebarFilters.value,
+  ),
+);
+const sidebarModel = computed(() => ({
+  date: anchorDate.value,
+  events: schedulerEvents.value,
+  resources: resources.value,
+  config: schedulerConfig.value,
+  search: sidebarFilters.value.search,
+  selectedResourceIds: sidebarFilters.value.resourceIds,
+}));
+function handleSidebarDate(event: CustomEvent<{ date: string }>) {
+  anchorDate.value = event.detail.date;
+  selectedEventIds.value = [];
 }
-function handleSidebarFilters(event:CustomEvent<import('@revolist/scheduler').SchedulerSidebarFilters>) {sidebarFilters.value=event.detail;}
-const rangeTitle = computed(() => getShiftWeekRangeTitle(activeView.value, anchorDate.value));
-const rangeSubtitle = computed(() => getShiftWeekSubtitle(anchorDate.value, activeView.value));
+function handleSidebarFilters(
+  event: CustomEvent<import('@revolist/scheduler').SchedulerSidebarFilters>,
+) {
+  sidebarFilters.value = event.detail;
+}
+const rangeTitle = computed(() =>
+  getShiftWeekRangeTitle(activeView.value, anchorDate.value),
+);
+const rangeSubtitle = computed(() =>
+  getShiftWeekSubtitle(anchorDate.value, activeView.value),
+);
 const headerModel = computed(() => ({
   workspaceView: workspaceView.value,
   activeView: activeView.value,
@@ -171,12 +232,16 @@ const headerModel = computed(() => ({
   viewLabels,
   calendarOptions,
 }));
-const dialogModel = computed(() => newEventForm.value ? ({
-  form: newEventForm.value,
-  teamMembers,
-  typeOptions: newEventTypeOptions,
-  statusOptions: newEventStatusOptions,
-}) : null);
+const dialogModel = computed(() =>
+  newEventForm.value
+    ? {
+        form: newEventForm.value,
+        teamMembers,
+        typeOptions: newEventTypeOptions,
+        statusOptions: newEventStatusOptions,
+      }
+    : null,
+);
 
 function setView(view: ShiftWeekDemoView, date = anchorDate.value) {
   activeView.value = view;
@@ -196,12 +261,20 @@ function setWorkspace(view: ShiftWeekWorkspaceView) {
 }
 
 function goPrevious() {
-  anchorDate.value = navigateShiftWeekAnchorDate(activeView.value, anchorDate.value, -1);
+  anchorDate.value = navigateShiftWeekAnchorDate(
+    activeView.value,
+    anchorDate.value,
+    -1,
+  );
   selectedEventIds.value = [];
 }
 
 function goNext() {
-  anchorDate.value = navigateShiftWeekAnchorDate(activeView.value, anchorDate.value, 1);
+  anchorDate.value = navigateShiftWeekAnchorDate(
+    activeView.value,
+    anchorDate.value,
+    1,
+  );
   selectedEventIds.value = [];
 }
 
@@ -222,19 +295,27 @@ function submitNewEvent(form: ShiftWeekNewEventForm) {
   closeNewEvent();
 }
 
-function handleHeaderWorkspaceChange(event: CustomEvent<SchedulerHeaderWorkspaceChangeDetail>) {
+function handleHeaderWorkspaceChange(
+  event: CustomEvent<SchedulerHeaderWorkspaceChangeDetail>,
+) {
   setWorkspace(event.detail.view);
 }
 
-function handleHeaderNavigate(event: CustomEvent<SchedulerHeaderNavigateDetail>) {
+function handleHeaderNavigate(
+  event: CustomEvent<SchedulerHeaderNavigateDetail>,
+) {
   handleNavigateRequest(event);
 }
 
-function handleHeaderViewChange(event: CustomEvent<SchedulerHeaderViewChangeDetail>) {
+function handleHeaderViewChange(
+  event: CustomEvent<SchedulerHeaderViewChangeDetail>,
+) {
   setView(event.detail.view);
 }
 
-function handleHeaderCalendarChange(event: CustomEvent<SchedulerHeaderCalendarChangeDetail>) {
+function handleHeaderCalendarChange(
+  event: CustomEvent<SchedulerHeaderCalendarChangeDetail>,
+) {
   activeCalendar.value = event.detail.calendar;
 }
 
@@ -246,29 +327,41 @@ watch(activeCalendar, () => {
   selectedEventIds.value = [];
 });
 
-function handleBeforeEventSelect(event: CustomEvent<EventSchedulerEventSelectedDetail>) {
+function handleBeforeEventSelect(
+  event: CustomEvent<EventSchedulerEventSelectedDetail>,
+) {
   event.preventDefault();
   selectedEventIds.value = [...event.detail.eventIds];
 }
 
-function handleSchedulerEvents(event: CustomEvent<{ events?: readonly EventSchedulerEventEntity[] }>) {
-  schedulerEvents.value = [...(event.detail?.events ?? (event.target as HTMLRevoGridElement).source)];
+function handleSchedulerEvents(
+  event: CustomEvent<{ events?: readonly EventSchedulerEventEntity[] }>,
+) {
+  schedulerEvents.value = [
+    ...(event.detail?.events ?? (event.target as HTMLRevoGridElement).source),
+  ];
 }
 
-function handleOpenShiftAssignRequest(event: CustomEvent<EventSchedulerOpenShiftAssignRequestDetail>) {
+function handleOpenShiftAssignRequest(
+  event: CustomEvent<EventSchedulerOpenShiftAssignRequestDetail>,
+) {
   schedulerEvents.value = [
     ...schedulerEvents.value,
     createShiftWeekAssignedOpenShift(event.detail),
   ];
 }
 
-function handleResourceReassignRequest(event: CustomEvent<EventSchedulerResourceReassignRequestDetail>) {
+function handleResourceReassignRequest(
+  event: CustomEvent<EventSchedulerResourceReassignRequestDetail>,
+) {
   schedulerEvents.value = [
     ...reassignShiftWeekEvent(schedulerEvents.value, event.detail),
   ];
 }
 
-function handleNavigateRequest(event: CustomEvent<{ action: 'previous' | 'next' | 'today' }>) {
+function handleNavigateRequest(
+  event: CustomEvent<{ action: 'previous' | 'next' | 'today' }>,
+) {
   if (event.detail.action === 'previous') {
     goPrevious();
   } else if (event.detail.action === 'next') {
@@ -278,8 +371,16 @@ function handleNavigateRequest(event: CustomEvent<{ action: 'previous' | 'next' 
   }
 }
 
-function handleViewRequest(event: CustomEvent<{ view: ShiftWeekDemoView; date?: string }>) {
-  if (event.detail.view === 'day' || event.detail.view === 'week' || event.detail.view === 'month' || event.detail.view === 'year' || event.detail.view === 'resource') {
+function handleViewRequest(
+  event: CustomEvent<{ view: ShiftWeekDemoView; date?: string }>,
+) {
+  if (
+    event.detail.view === 'day' ||
+    event.detail.view === 'week' ||
+    event.detail.view === 'month' ||
+    event.detail.view === 'year' ||
+    event.detail.view === 'resource'
+  ) {
     setView(event.detail.view, event.detail.date);
   }
 }

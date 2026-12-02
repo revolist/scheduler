@@ -79,12 +79,12 @@ grid.source = [
 
 The component uses the same scheduler model across supported frameworks.
 
-| Framework | Integration source | Start command |
-| --- | --- | --- |
-| Vanilla TypeScript | [`src/scheduler.ts`](./src/scheduler.ts) | `pnpm dev` |
-| React | [`src/scheduler.react.tsx`](./src/scheduler.react.tsx) | `pnpm dev:react` |
-| Vue 3 | [`src/scheduler.vue`](./src/scheduler.vue) | `pnpm dev:vue` |
-| Angular | [`src/scheduler.angular.ts`](./src/scheduler.angular.ts) | `pnpm dev:angular` |
+| Framework          | Integration source                                       | Start command      |
+| ------------------ | -------------------------------------------------------- | ------------------ |
+| Vanilla TypeScript | [`src/scheduler.ts`](./src/scheduler.ts)                 | `pnpm dev`         |
+| React              | [`src/scheduler.react.tsx`](./src/scheduler.react.tsx)   | `pnpm dev:react`   |
+| Vue 3              | [`src/scheduler.vue`](./src/scheduler.vue)               | `pnpm dev:vue`     |
+| Angular            | [`src/scheduler.angular.ts`](./src/scheduler.angular.ts) | `pnpm dev:angular` |
 
 Build all integrations with `pnpm build:frameworks`.
 

@@ -16,7 +16,9 @@ try {
 
 export default defineConfig(({ mode }) => ({
   base: './',
-  build: { rollupOptions: { external: hasPdfJs ? [] : [/^pdfjs-dist(?:\/|$)/] } },
+  build: {
+    rollupOptions: { external: hasPdfJs ? [] : [/^pdfjs-dist(?:\/|$)/] },
+  },
   resolve: {
     alias: {
       ...(mode === 'test'
@@ -30,15 +32,31 @@ export default defineConfig(({ mode }) => ({
     ...(mode === 'angular' ? { mainFields: ['module'] } : {}),
   },
   plugins: [
-    ...(mode === 'angular' ? [{
-      name: 'angular-build-tsx',
-      enforce: 'pre' as const,
-      transform: (code: string, id: string) => /\.tsx(?:\?|$)/.test(id)
-        ? transformWithOxc(code, id, { lang: 'tsx', jsx: { runtime: 'automatic' } })
-        : undefined,
-    }, angular()] : []),
+    ...(mode === 'angular'
+      ? [
+          {
+            name: 'angular-build-tsx',
+            enforce: 'pre' as const,
+            transform: (code: string, id: string) =>
+              /\.tsx(?:\?|$)/.test(id)
+                ? transformWithOxc(code, id, {
+                    lang: 'tsx',
+                    jsx: { runtime: 'automatic' },
+                  })
+                : undefined,
+          },
+          angular(),
+        ]
+      : []),
     react(),
-    vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('revo-') || tag.startsWith('revogr-') } } }),
+    vue({
+      template: {
+        compilerOptions: {
+          isCustomElement: (tag) =>
+            tag.startsWith('revo-') || tag.startsWith('revogr-'),
+        },
+      },
+    }),
   ],
   test: {
     environment: 'jsdom',

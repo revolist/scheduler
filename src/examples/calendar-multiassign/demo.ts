@@ -15,7 +15,11 @@ import {
   getDateMinutes,
   parseDateTime,
 } from './calendar-range';
-import { addDays, parseIsoDate, type ISODateString } from '@revolist/revogrid-pro';
+import {
+  addDays,
+  parseIsoDate,
+  type ISODateString,
+} from '@revolist/revogrid-pro';
 import {
   EventSchedulerPlugin,
   resolveEventSchedulerLabels,

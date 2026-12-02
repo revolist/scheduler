@@ -58,7 +58,9 @@ function connect() {
     });
 }
 onMounted(() => {
-  disconnectTheme = observeCurrentTheme(value => { isDark.value = value; });
+  disconnectTheme = observeCurrentTheme((value) => {
+    isDark.value = value;
+  });
   connect();
 });
 onBeforeUnmount(() => {

@@ -1,10 +1,14 @@
-import { renderControl } from '@revolist/ui'
-import { commonColors } from '@revolist/ui/color-palette/common-palettes'
-import type { EventSchedulerConfig } from '@revolist/scheduler'
-import { diffInCalendarDays, formatIsoDateInTimeZone, parseIsoDate } from '@revolist/revogrid-pro'
-import { bookingColors, bookingTimeZone, guestLabel } from './data'
-import { propertyPhotos } from './photos'
-import { bookingIcons, bookingGridIcon } from './icons'
+import { renderControl } from '@revolist/ui';
+import { commonColors } from '@revolist/ui/color-palette/common-palettes';
+import type { EventSchedulerConfig } from '@revolist/scheduler';
+import {
+  diffInCalendarDays,
+  formatIsoDateInTimeZone,
+  parseIsoDate,
+} from '@revolist/revogrid-pro';
+import { bookingColors, bookingTimeZone, guestLabel } from './data';
+import { propertyPhotos } from './photos';
+import { bookingIcons, bookingGridIcon } from './icons';
 
 /** Cell and event appearance, shared by all four frameworks. */
 export function createBookingTemplates(
@@ -24,7 +28,10 @@ export function createBookingTemplates(
                 onPointerDown: (event: Event) => event.stopPropagation(),
                 onClick: (event: Event) => event.stopPropagation(),
                 onChange: (event: Event) =>
-                  toggleProperty(String(resource.id), (event.target as HTMLInputElement).checked),
+                  toggleProperty(
+                    String(resource.id),
+                    (event.target as HTMLInputElement).checked,
+                  ),
               }),
               h('img', {
                 class: 'property-booking-resource__photo',
@@ -37,7 +44,11 @@ export function createBookingTemplates(
               }),
               h('span', { class: 'property-booking-resource__body' }, [
                 h('strong', {}, resource.name),
-                h('span', {}, `${resource.role} · Sleeps ${resource.metadata?.sleeps}`),
+                h(
+                  'span',
+                  {},
+                  `${resource.role} · Sleeps ${resource.metadata?.sleeps}`,
+                ),
                 h(
                   'small',
                   {
@@ -52,11 +63,14 @@ export function createBookingTemplates(
     events: {
       properties: ({ event }) => ({
         style: {
-          '--event-scheduler-event-color': event.color ?? bookingColors[event.status ?? 'Confirmed'],
-          '--event-scheduler-event-track-bg': event.color ?? bookingColors[event.status ?? 'Confirmed'],
-          '--event-scheduler-event-text': event.status === 'New' || event.status === 'Arrived'
-            ? commonColors.hex171717 : commonColors.white,
-
+          '--event-scheduler-event-color':
+            event.color ?? bookingColors[event.status ?? 'Confirmed'],
+          '--event-scheduler-event-track-bg':
+            event.color ?? bookingColors[event.status ?? 'Confirmed'],
+          '--event-scheduler-event-text':
+            event.status === 'New' || event.status === 'Arrived'
+              ? commonColors.hex171717
+              : commonColors.white,
         },
       }),
       content: (h, { event }) =>
@@ -67,7 +81,11 @@ export function createBookingTemplates(
               ? [
                   h(
                     'span',
-                    { class: 'property-booking-paid', title: 'Paid', 'aria-label': 'Paid' },
+                    {
+                      class: 'property-booking-paid',
+                      title: 'Paid',
+                      'aria-label': 'Paid',
+                    },
                     bookingGridIcon(h, bookingIcons.paid, 12),
                   ),
                 ]
@@ -79,16 +97,25 @@ export function createBookingTemplates(
                 title: guestLabel(event.metadata?.guests),
                 'aria-label': guestLabel(event.metadata?.guests),
               },
-              [bookingGridIcon(h, bookingIcons.users, 12), String(event.metadata?.guests ?? 0)],
+              [
+                bookingGridIcon(h, bookingIcons.users, 12),
+                String(event.metadata?.guests ?? 0),
+              ],
             ),
           ]),
         ]),
       tooltip: ({ event, resource }) => {
-        const from = formatIsoDateInTimeZone(parseIsoDate(event.startDateTime), bookingTimeZone)
-        const to = formatIsoDateInTimeZone(parseIsoDate(event.endDateTime), bookingTimeZone)
-        const nights = diffInCalendarDays(from, to)
-        return `${event.title} · ${guestLabel(event.metadata?.guests)} · ${resource?.name} · ${from} → ${to} · ${nights} ${nights === 1 ? 'night' : 'nights'} · ${event.status} · ${event.metadata?.payment ?? 'Unpaid'}`
+        const from = formatIsoDateInTimeZone(
+          parseIsoDate(event.startDateTime),
+          bookingTimeZone,
+        );
+        const to = formatIsoDateInTimeZone(
+          parseIsoDate(event.endDateTime),
+          bookingTimeZone,
+        );
+        const nights = diffInCalendarDays(from, to);
+        return `${event.title} · ${guestLabel(event.metadata?.guests)} · ${resource?.name} · ${from} → ${to} · ${nights} ${nights === 1 ? 'night' : 'nights'} · ${event.status} · ${event.metadata?.payment ?? 'Unpaid'}`;
       },
     },
-  }
+  };
 }

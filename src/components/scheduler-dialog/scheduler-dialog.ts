@@ -12,8 +12,12 @@ export interface SchedulerDialogOption<Value extends string = string> {
 export interface SchedulerDialogModel {
   readonly form: ShiftWeekNewEventForm;
   readonly teamMembers: readonly ShiftWeekTeamMember[];
-  readonly typeOptions: readonly SchedulerDialogOption<ShiftWeekNewEventForm['type']>[];
-  readonly statusOptions: readonly SchedulerDialogOption<ShiftWeekNewEventForm['status']>[];
+  readonly typeOptions: readonly SchedulerDialogOption<
+    ShiftWeekNewEventForm['type']
+  >[];
+  readonly statusOptions: readonly SchedulerDialogOption<
+    ShiftWeekNewEventForm['status']
+  >[];
 }
 
 /** Event payload emitted after the dialog validates and normalizes its native form. */
@@ -72,7 +76,9 @@ export class SchedulerDialogElement extends HTMLElement {
     heading.append(title, summary);
     const close = createControl(document, 'button', { type: 'button' });
     close.type = 'button';
-    close.className = controlAttributes('button', { class: 'event-scheduler-shift-week-dialog__close' }).class;
+    close.className = controlAttributes('button', {
+      class: 'event-scheduler-shift-week-dialog__close',
+    }).class;
     close.dataset.schedulerDialogClose = '';
     close.setAttribute('aria-label', 'Close new event');
     close.textContent = '×';
@@ -83,30 +89,53 @@ export class SchedulerDialogElement extends HTMLElement {
     body.append(
       this.createInput('Event', 'title', model.form.title, 'text', true),
       this.createInput('Date', 'date', model.form.date, 'date'),
-      this.createSelect('Assignee', 'resourceId', String(model.form.resourceId), model.teamMembers.map((member) => ({ id: String(member.id), label: member.name }))),
+      this.createSelect(
+        'Assignee',
+        'resourceId',
+        String(model.form.resourceId),
+        model.teamMembers.map((member) => ({
+          id: String(member.id),
+          label: member.name,
+        })),
+      ),
       this.createInput('Start', 'startTime', model.form.startTime, 'time'),
       this.createInput('End', 'endTime', model.form.endTime, 'time'),
       this.createSelect('Type', 'type', model.form.type, model.typeOptions),
-      this.createSelect('Status', 'status', model.form.status, model.statusOptions),
+      this.createSelect(
+        'Status',
+        'status',
+        model.form.status,
+        model.statusOptions,
+      ),
     );
 
     const actions = document.createElement('div');
     actions.className = 'event-scheduler-shift-week-dialog__actions';
     const cancel = createControl(document, 'button', { type: 'button' });
     cancel.type = 'button';
-    cancel.className = controlAttributes('button', { class: 'event-scheduler-shift-week-dialog__cancel' }).class;
+    cancel.className = controlAttributes('button', {
+      class: 'event-scheduler-shift-week-dialog__cancel',
+    }).class;
     cancel.dataset.schedulerDialogClose = '';
     cancel.textContent = 'Cancel';
     const submit = createControl(document, 'button', { type: 'submit' });
     submit.type = 'submit';
-    submit.className = controlAttributes('button', { class: 'event-scheduler-shift-week-dialog__submit' }).class;
+    submit.className = controlAttributes('button', {
+      class: 'event-scheduler-shift-week-dialog__submit',
+    }).class;
     submit.textContent = 'Create event';
     actions.append(cancel, submit);
     form.append(header, body, actions);
     this.append(form);
   }
 
-  private createInput(label: string, name: string, value: string, type: string, wide = false): HTMLLabelElement {
+  private createInput(
+    label: string,
+    name: string,
+    value: string,
+    type: string,
+    wide = false,
+  ): HTMLLabelElement {
     const field = this.createField(label, wide);
     const input = createControl(document, 'input', { type: type });
     input.name = name;
@@ -117,16 +146,23 @@ export class SchedulerDialogElement extends HTMLElement {
     return field;
   }
 
-  private createSelect(label: string, name: string, value: string, options: readonly SchedulerDialogOption[]): HTMLLabelElement {
+  private createSelect(
+    label: string,
+    name: string,
+    value: string,
+    options: readonly SchedulerDialogOption[],
+  ): HTMLLabelElement {
     const field = this.createField(label);
     const select = createControl(document, 'select');
     select.name = name;
-    select.append(...options.map((option) => {
-      const item = document.createElement('option');
-      item.value = option.id;
-      item.textContent = option.label;
-      return item;
-    }));
+    select.append(
+      ...options.map((option) => {
+        const item = document.createElement('option');
+        item.value = option.id;
+        item.textContent = option.label;
+        return item;
+      }),
+    );
     select.value = value;
     field.append(select);
     return field;
@@ -137,7 +173,9 @@ export class SchedulerDialogElement extends HTMLElement {
     field.className = [
       'event-scheduler-shift-week-dialog__field',
       wide ? 'event-scheduler-shift-week-dialog__field--wide' : '',
-    ].filter(Boolean).join(' ');
+    ]
+      .filter(Boolean)
+      .join(' ');
     const caption = document.createElement('span');
     caption.textContent = label;
     field.append(caption);
@@ -145,14 +183,25 @@ export class SchedulerDialogElement extends HTMLElement {
   }
 
   private readonly handleClick = (event: Event): void => {
-    if ((event.target as HTMLElement).closest('[data-scheduler-dialog-close]')) {
-      this.dispatchEvent(new CustomEvent('scheduler-dialog-close', { bubbles: true, composed: true }));
+    if (
+      (event.target as HTMLElement).closest('[data-scheduler-dialog-close]')
+    ) {
+      this.dispatchEvent(
+        new CustomEvent('scheduler-dialog-close', {
+          bubbles: true,
+          composed: true,
+        }),
+      );
     }
   };
 
   private readonly handleSubmit = (event: Event): void => {
     const formElement = event.target as HTMLFormElement;
-    if (!formElement.matches('[data-scheduler-dialog-form]') || !this.currentModel) return;
+    if (
+      !formElement.matches('[data-scheduler-dialog-form]') ||
+      !this.currentModel
+    )
+      return;
     event.preventDefault();
     const data = new FormData(formElement);
     const fallback = this.currentModel.form;
@@ -162,23 +211,34 @@ export class SchedulerDialogElement extends HTMLElement {
       startTime: String(data.get('startTime') ?? fallback.startTime),
       endTime: String(data.get('endTime') ?? fallback.endTime),
       resourceId: String(data.get('resourceId') ?? fallback.resourceId),
-      type: String(data.get('type') ?? fallback.type) as ShiftWeekNewEventForm['type'],
-      status: String(data.get('status') ?? fallback.status) as ShiftWeekNewEventForm['status'],
+      type: String(
+        data.get('type') ?? fallback.type,
+      ) as ShiftWeekNewEventForm['type'],
+      status: String(
+        data.get('status') ?? fallback.status,
+      ) as ShiftWeekNewEventForm['status'],
     };
-    this.dispatchEvent(new CustomEvent<SchedulerDialogSubmitDetail>('scheduler-dialog-submit', {
-      bubbles: true,
-      composed: true,
-      detail: { form },
-    }));
+    this.dispatchEvent(
+      new CustomEvent<SchedulerDialogSubmitDetail>('scheduler-dialog-submit', {
+        bubbles: true,
+        composed: true,
+        detail: { form },
+      }),
+    );
   };
 
-  private modelsEqual(left: SchedulerDialogModel | null, right: SchedulerDialogModel | null): boolean {
+  private modelsEqual(
+    left: SchedulerDialogModel | null,
+    right: SchedulerDialogModel | null,
+  ): boolean {
     if (left === right) return true;
     if (!left || !right) return false;
-    return left.form === right.form
-      && left.teamMembers === right.teamMembers
-      && left.typeOptions === right.typeOptions
-      && left.statusOptions === right.statusOptions;
+    return (
+      left.form === right.form &&
+      left.teamMembers === right.teamMembers &&
+      left.typeOptions === right.typeOptions &&
+      left.statusOptions === right.statusOptions
+    );
   }
 }
 

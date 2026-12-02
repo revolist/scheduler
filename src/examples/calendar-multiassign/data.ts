@@ -103,7 +103,8 @@ export function eventStyle(event: EventSchedulerEventEntity) {
 export function eventTime(value: string) {
   const date = parseDateTime(value);
   return new Intl.DateTimeFormat(undefined, {
-    timeZone: 'UTC', hour: 'numeric',
+    timeZone: 'UTC',
+    hour: 'numeric',
     ...(date.getUTCMinutes() ? { minute: '2-digit' as const } : {}),
     hour12: true,
   }).format(date);

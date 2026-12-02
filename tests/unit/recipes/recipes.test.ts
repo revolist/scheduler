@@ -6,7 +6,9 @@ import { createEventLifecycleRecipe } from '../../../recipes/event-lifecycle';
 describe('Scheduler recipes', () => {
   it('projects the same model into calendar and resource views', () => {
     expect(calendarAndResourceViewsRecipe.week.view).toBe('week');
-    expect(calendarAndResourceViewsRecipe.resource.view).toBe('resourceTimeline');
+    expect(calendarAndResourceViewsRecipe.resource.view).toBe(
+      'resourceTimeline',
+    );
   });
 
   it('provides alternate availability calendars', () => {
@@ -20,4 +22,3 @@ describe('Scheduler recipes', () => {
     expect(lifecycle.reassigned.resourceId).toBe('alex');
   });
 });
-

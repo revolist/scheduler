@@ -3,7 +3,12 @@ import { Dropdown } from '@revolist/ui/dropdown/index';
 import { renderPreactInto } from '@revolist/ui/preact-mount';
 import { SegmentedSwitch } from '@revolist/ui/segmented-switch/index';
 import { h as preactH } from 'preact';
-import type { ShiftWeekCalendarOption, ShiftWeekDemoCalendar, ShiftWeekDemoView, ShiftWeekWorkspaceView } from '../../data';
+import type {
+  ShiftWeekCalendarOption,
+  ShiftWeekDemoCalendar,
+  ShiftWeekDemoView,
+  ShiftWeekWorkspaceView,
+} from '../../data';
 
 export const SCHEDULER_HEADER_TAG = 'revogr-scheduler-header';
 
@@ -34,7 +39,10 @@ export interface SchedulerHeaderCalendarChangeDetail {
   readonly calendar: ShiftWeekDemoCalendar;
 }
 
-const workspaceViews: readonly { readonly view: ShiftWeekWorkspaceView; readonly label: string }[] = [
+const workspaceViews: readonly {
+  readonly view: ShiftWeekWorkspaceView;
+  readonly label: string;
+}[] = [
   { view: 'resource', label: 'Resource' },
   { view: 'calendar', label: 'Calendar' },
   { view: 'table', label: 'Table' },
@@ -50,15 +58,18 @@ export class SchedulerHeaderElement extends HTMLElement {
 
   /** Controlled render model. Model updates never emit user-interaction events. */
   set model(model: SchedulerHeaderModel) {
-    if (this.currentModel
-      && this.currentModel.workspaceView === model.workspaceView
-      && this.currentModel.activeView === model.activeView
-      && this.currentModel.activeCalendar === model.activeCalendar
-      && this.currentModel.title === model.title
-      && this.currentModel.subtitle === model.subtitle
-      && this.currentModel.views === model.views
-      && this.currentModel.viewLabels === model.viewLabels
-      && this.currentModel.calendarOptions === model.calendarOptions) return;
+    if (
+      this.currentModel &&
+      this.currentModel.workspaceView === model.workspaceView &&
+      this.currentModel.activeView === model.activeView &&
+      this.currentModel.activeCalendar === model.activeCalendar &&
+      this.currentModel.title === model.title &&
+      this.currentModel.subtitle === model.subtitle &&
+      this.currentModel.views === model.views &&
+      this.currentModel.viewLabels === model.viewLabels &&
+      this.currentModel.calendarOptions === model.calendarOptions
+    )
+      return;
     this.currentModel = model;
     this.render();
   }
@@ -109,15 +120,28 @@ export class SchedulerHeaderElement extends HTMLElement {
     if (!this.isConnected || !this.currentModel) return;
     this.ensureStructure();
     const model = this.currentModel;
-    this.classList.toggle('event-scheduler-shift-week-toolbar--workspace-only', model.workspaceView !== 'calendar');
+    this.classList.toggle(
+      'event-scheduler-shift-week-toolbar--workspace-only',
+      model.workspaceView !== 'calendar',
+    );
 
     if (this.workspace) {
-      renderPreactInto(this.workspace, preactH(SegmentedSwitch<ShiftWeekWorkspaceView>, {
-        value: model.workspaceView,
-        options: workspaceViews.map(({ view, label }) => ({ value: view, label })),
-        ariaLabel: 'Scheduler workspace',
-        onChange: view => this.emit<SchedulerHeaderWorkspaceChangeDetail>('scheduler-header-workspace-change', { view }),
-      }));
+      renderPreactInto(
+        this.workspace,
+        preactH(SegmentedSwitch<ShiftWeekWorkspaceView>, {
+          value: model.workspaceView,
+          options: workspaceViews.map(({ view, label }) => ({
+            value: view,
+            label,
+          })),
+          ariaLabel: 'Scheduler workspace',
+          onChange: (view) =>
+            this.emit<SchedulerHeaderWorkspaceChangeDetail>(
+              'scheduler-header-workspace-change',
+              { view },
+            ),
+        }),
+      );
     }
 
     const title = document.createElement('strong');
@@ -127,32 +151,53 @@ export class SchedulerHeaderElement extends HTMLElement {
     this.heading?.replaceChildren(title, subtitle);
 
     if (this.views) {
-      renderPreactInto(this.views, preactH(SegmentedSwitch<ShiftWeekDemoView>, {
-        value: model.activeView,
-        options: model.views.map(view => ({ value: view, label: model.viewLabels[view] })),
-        ariaLabel: 'Scheduler view',
-        role: 'group',
-        onChange: view => this.emit<SchedulerHeaderViewChangeDetail>('scheduler-header-view-change', { view }),
-      }));
+      renderPreactInto(
+        this.views,
+        preactH(SegmentedSwitch<ShiftWeekDemoView>, {
+          value: model.activeView,
+          options: model.views.map((view) => ({
+            value: view,
+            label: model.viewLabels[view],
+          })),
+          ariaLabel: 'Scheduler view',
+          role: 'group',
+          onChange: (view) =>
+            this.emit<SchedulerHeaderViewChangeDetail>(
+              'scheduler-header-view-change',
+              { view },
+            ),
+        }),
+      );
     }
 
     if (this.calendarDropdown) {
-      renderPreactInto(this.calendarDropdown, preactH(Dropdown<ShiftWeekDemoCalendar>, {
-        value: model.activeCalendar,
-        className: 'rv-select',
-        source: model.calendarOptions.map(({ id, label }) => ({ value: id, label })),
-        config: { ariaLabel: 'Calendar preset', topLayer: true },
-        onChange: calendar => {
-          if (!Array.isArray(calendar)) {
-            this.emit<SchedulerHeaderCalendarChangeDetail>('scheduler-header-calendar-change', { calendar });
-          }
-        },
-      }));
+      renderPreactInto(
+        this.calendarDropdown,
+        preactH(Dropdown<ShiftWeekDemoCalendar>, {
+          value: model.activeCalendar,
+          className: 'rv-select',
+          source: model.calendarOptions.map(({ id, label }) => ({
+            value: id,
+            label,
+          })),
+          config: { ariaLabel: 'Calendar preset', topLayer: true },
+          onChange: (calendar) => {
+            if (!Array.isArray(calendar)) {
+              this.emit<SchedulerHeaderCalendarChangeDetail>(
+                'scheduler-header-calendar-change',
+                { calendar },
+              );
+            }
+          },
+        }),
+      );
     }
   }
 
   private emit<Detail>(name: string, detail: Detail): void {
-    this.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, detail }));
+    this.dispatchEvent(
+      new CustomEvent(name, { bubbles: true, composed: true, detail }),
+    );
   }
 }
 
