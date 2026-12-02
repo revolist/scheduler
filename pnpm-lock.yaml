@@ -45,8 +45,8 @@ importers:
         specifier: npm:@revolist/scheduler-trial@4.4.5
         version: '@revolist/scheduler-trial@4.4.5(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(@revolist/angular-datagrid@4.32.4)(@revolist/react-datagrid@4.32.4)(@revolist/vue3-datagrid@4.32.4)(@types/pdfmake@0.3.3)(preact@10.29.1)(react@18.3.1)(vue@3.5.40(typescript@6.0.3))'
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(pdfjs-dist@6.5.438)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.40(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(pdfjs-dist@6.5.438)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.40(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -1543,8 +1543,8 @@ packages:
   '@revolist/scheduler-trial@4.4.5':
     resolution: {integrity: sha512-YSg+QwlTzpGDwLUVAYHiB5+QgWnMnYp93zCRY+pQllh2CGBuVaxGB4UrOx8GFS8Ta4o4yF7oxk7A2lEqdwrS6w==, tarball: https://trial.rv-grid.com/@revolist/scheduler-trial/-/c9373f0e8934a6ce8881c48681afdc7c6c1d7169}
 
-  '@revolist/ui@4.4.2':
-    resolution: {integrity: sha512-fxcScbN197cS1mIRp9uoDoNvDL06FofeKoHRpDWdT7gM2eCbd1aLGiVtcdurjLaDBwQx5OqztlXoaGYsyDLaKQ==}
+  '@revolist/ui@4.4.3':
+    resolution: {integrity: sha512-o16m1UjkMiPuIA2ZIUyJSNI+SpvkNCy430Jp1vSMx8ErXBL3BurdWYGGnUY5OM6tRW7gNhfPf32WTy5o42lbVA==}
     peerDependencies:
       '@angular/core': '>=20'
       pdfjs-dist: ^6.4.299
@@ -4726,7 +4726,7 @@ snapshots:
       - react
       - vue
 
-  '@revolist/ui@4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(pdfjs-dist@6.5.438)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.40(typescript@6.0.3))':
+  '@revolist/ui@4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(pdfjs-dist@6.5.438)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.40(typescript@6.0.3))':
     optionalDependencies:
       '@angular/core': 22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1)
       pdfjs-dist: 6.5.438
