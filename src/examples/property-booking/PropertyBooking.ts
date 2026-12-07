@@ -1,6 +1,7 @@
 import { attachTemporalPicker } from '@revolist/ui/date-time';
 import { createDropdownControl } from '@revolist/ui/dropdown/control';
 import { applyControlPresentation } from '@revolist/ui';
+import { mountCalendarNavigator } from '@revolist/ui/native';
 import '@revolist/ui/styles.css';
 import { defineCustomElements } from '@revolist/revogrid/loader';
 import { currentTheme } from '../../shared/theme';
@@ -23,8 +24,8 @@ export function load(parentSelector: string, _rows: any[] = []) {
   root.dataset.theme = currentTheme().isDark() ? 'dark' : 'light';
   root.innerHTML = `
     <div class="property-booking-demo__toolbar">
-      <button class="rv-btn-solid" aria-label="New booking" title="New booking" data-action="new"><span class="property-booking-control-icon" aria-hidden="true">${bookingIcons.add}</span></button><div class="property-booking-demo__range">
-      <button class="rv-btn" data-action="today"><span class="property-booking-control-icon" aria-hidden="true">${bookingIcons.today}</span>Today</button><button class="rv-btn" aria-label="Previous week" data-action="previous"><span class="property-booking-control-icon" aria-hidden="true">${bookingIcons.previous}</span></button><button class="rv-btn" aria-label="Next week" data-action="next"><span class="property-booking-control-icon" aria-hidden="true">${bookingIcons.next}</span></button>
+      <button class="property-booking-demo__add rv-btn-solid" aria-label="New booking" title="New booking" data-action="new"><span class="property-booking-control-icon" aria-hidden="true">${bookingIcons.add}</span></button><div class="property-booking-demo__range">
+      <div data-field="navigation"></div>
       <label>From <span class="rv-date-time-field"><input type="text" placeholder="YYYY-MM-DD" aria-label="View from" data-field="start" /></span></label><label>To <span class="rv-date-time-field"><input type="text" placeholder="YYYY-MM-DD" aria-label="View to" data-field="end" /></span></label>
     </div><div class="property-booking-demo__filters"><label>Show <span data-field="type"></span></label><label>Sleeps <span data-field="capacity"></span></label></div><div class="property-booking-demo__actions"><div data-field="history"></div></div></div>
     <div class="property-booking-demo__summaries">
@@ -75,9 +76,15 @@ export function load(parentSelector: string, _rows: any[] = []) {
       callback;
   };
   action('new', () => model.newBooking());
-  action('previous', () => model.navigate(-7));
-  action('next', () => model.navigate(7));
-  action('today', () => model.today());
+  const navigationProps = (state: BookingDemoState) => ({
+    value: state.start,
+    today: model.todayDate,
+    onChange: (date: string) => model.navigateTo(date),
+  });
+  const navigation = mountCalendarNavigator(
+    field('navigation'),
+    navigationProps(model.state),
+  );
   const grid = document.createElement('revo-grid');
   grid.className =
     'property-booking-demo__grid demo-preview-content-sized-grid';
@@ -107,6 +114,7 @@ export function load(parentSelector: string, _rows: any[] = []) {
   let appliedConfig = model.state.config,
     appliedEvents = model.state.events;
   const render = (state: BookingDemoState) => {
+    navigation.update(navigationProps(state));
     start.value = state.rangeStart;
     end.value = state.rangeEnd;
     type.value = state.type;
@@ -138,6 +146,7 @@ export function load(parentSelector: string, _rows: any[] = []) {
   grid.addEventListener('aftergridinit', connect);
   connect();
   return () => {
+    navigation.destroy();
     datePickers.forEach((dispose) => dispose());
     type.destroy();
     capacity.destroy();

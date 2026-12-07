@@ -10,6 +10,20 @@ import { bookingColors, bookingTimeZone, guestLabel } from './data';
 import { propertyPhotos } from './photos';
 import { bookingIcons, bookingGridIcon } from './icons';
 
+function bookingPeriod(startDateTime: string, endDateTime: string) {
+  const from = formatIsoDateInTimeZone(
+    parseIsoDate(startDateTime),
+    bookingTimeZone,
+  );
+  const to = formatIsoDateInTimeZone(
+    parseIsoDate(endDateTime),
+    bookingTimeZone,
+  );
+  const nights = diffInCalendarDays(from, to);
+  const duration = `${nights} ${nights === 1 ? 'night' : 'nights'}`;
+  return { from, to, duration };
+}
+
 /** Cell and event appearance, shared by all four frameworks. */
 export function createBookingTemplates(
   selectedIds: readonly string[],
@@ -37,8 +51,8 @@ export function createBookingTemplates(
                 class: 'property-booking-resource__photo',
                 src: propertyPhotos[String(resource.id)],
                 alt: '',
-                width: 44,
-                height: 44,
+                width: 40,
+                height: 40,
                 decoding: 'async',
                 draggable: false,
               }),
@@ -73,9 +87,16 @@ export function createBookingTemplates(
               : commonColors.white,
         },
       }),
-      content: (h, { event }) =>
-        h('span', { class: 'property-booking-event' }, [
-          h('strong', {}, event.title),
+      content: (h, { event }) => {
+        const { duration } = bookingPeriod(
+          event.startDateTime,
+          event.endDateTime,
+        );
+        return h('span', { class: 'property-booking-event' }, [
+          h('span', { class: 'property-booking-event__details' }, [
+            h('strong', {}, event.title),
+            h('small', {}, duration),
+          ]),
           h('span', { class: 'property-booking-event__meta' }, [
             ...(event.metadata?.payment === 'Paid'
               ? [
@@ -103,18 +124,14 @@ export function createBookingTemplates(
               ],
             ),
           ]),
-        ]),
+        ]);
+      },
       tooltip: ({ event, resource }) => {
-        const from = formatIsoDateInTimeZone(
-          parseIsoDate(event.startDateTime),
-          bookingTimeZone,
+        const { from, to, duration } = bookingPeriod(
+          event.startDateTime,
+          event.endDateTime,
         );
-        const to = formatIsoDateInTimeZone(
-          parseIsoDate(event.endDateTime),
-          bookingTimeZone,
-        );
-        const nights = diffInCalendarDays(from, to);
-        return `${event.title} · ${guestLabel(event.metadata?.guests)} · ${resource?.name} · ${from} → ${to} · ${nights} ${nights === 1 ? 'night' : 'nights'} · ${event.status} · ${event.metadata?.payment ?? 'Unpaid'}`;
+        return `${event.title} · ${guestLabel(event.metadata?.guests)} · ${resource?.name} · ${from} → ${to} · ${duration} · ${event.status} · ${event.metadata?.payment ?? 'Unpaid'}`;
       },
     },
   };

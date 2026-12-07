@@ -140,7 +140,7 @@ test('navigation rejects dates beyond the supported calendar bounds', async ({
   await expect
     .poll(appliedRange)
     .toEqual({ start: '9999-12-15', end: '9999-12-28' });
-  await page.getByRole('button', { name: 'Next week', exact: true }).click();
+  await page.getByRole('button', { name: 'Next period', exact: true }).click();
   await expect(
     page.getByRole('textbox', { name: 'View from', exact: true }),
   ).toHaveValue('9999-12-15');
@@ -160,7 +160,7 @@ test('navigation rejects dates beyond the supported calendar bounds', async ({
     .poll(appliedRange)
     .toEqual({ start: '0100-01-01', end: '0100-01-14' });
   await page
-    .getByRole('button', { name: 'Previous week', exact: true })
+    .getByRole('button', { name: 'Previous period', exact: true })
     .click();
   await expect(
     page.getByRole('textbox', { name: 'View from', exact: true }),

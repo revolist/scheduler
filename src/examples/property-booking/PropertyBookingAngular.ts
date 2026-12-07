@@ -1,5 +1,5 @@
 import '@revolist/ui/styles.css';
-import { UiComponent } from '@revolist/ui/angular';
+import { CalendarNavigator, UiComponent } from '@revolist/ui/angular';
 import { UiControlDirective } from '@revolist/ui/angular-control';
 import {
   Component,
@@ -23,7 +23,13 @@ import { bookingColors, bookingStatuses, bookingFilterDropdowns } from './data';
 @Component({
   selector: 'property-booking',
   standalone: true,
-  imports: [UiComponent, UiControlDirective, CommonModule, RevoGrid],
+  imports: [
+    CalendarNavigator,
+    UiComponent,
+    UiControlDirective,
+    CommonModule,
+    RevoGrid,
+  ],
   schemas: [NO_ERRORS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   styleUrls: ['./styles.scss'],
@@ -34,7 +40,7 @@ import { bookingColors, bookingStatuses, bookingFilterDropdowns } from './data';
     <div class="property-booking-demo__toolbar">
       <button
         rvControl
-        class="rv-btn-solid"
+        class="property-booking-demo__add rv-btn-solid"
         aria-label="New booking"
         title="New booking"
         [disabled]="!state().ready || !state().propertyCount"
@@ -47,36 +53,11 @@ import { bookingColors, bookingStatuses, bookingFilterDropdowns } from './data';
         ></span>
       </button>
       <div class="property-booking-demo__range">
-        <button rvControl class="rv-btn" (click)="model.today()">
-          <span
-            class="property-booking-control-icon"
-            aria-hidden="true"
-            [innerHTML]="icons.today"
-          ></span
-          >Today</button
-        ><button
-          rvControl
-          class="rv-btn"
-          aria-label="Previous week"
-          (click)="model.navigate(-7)"
-        >
-          <span
-            class="property-booking-control-icon"
-            aria-hidden="true"
-            [innerHTML]="icons.previous"
-          ></span></button
-        ><button
-          rvControl
-          class="rv-btn"
-          aria-label="Next week"
-          (click)="model.navigate(7)"
-        >
-          <span
-            class="property-booking-control-icon"
-            aria-hidden="true"
-            [innerHTML]="icons.next"
-          ></span>
-        </button>
+        <rv-calendar-navigator
+          [value]="state().start"
+          [today]="model.todayDate"
+          [onChange]="navigate"
+        />
         <label
           >From
           <rv-ui
@@ -197,6 +178,7 @@ export class PropertyBookingComponent implements AfterViewInit, OnDestroy {
   @ViewChild('history') history!: ElementRef<HTMLElement>;
   readonly model = createPropertyBookingDemo();
   readonly state = signal(this.model.state);
+  readonly navigate = (date: string) => this.model.navigateTo(date);
   readonly plugins = [...propertyBookingPlugins];
   readonly dark = currentTheme().isDark();
   readonly bookingColors = bookingColors;

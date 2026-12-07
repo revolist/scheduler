@@ -6,7 +6,7 @@
     <div class="property-booking-demo__toolbar">
       <button
         v-rv-control
-        class="rv-btn-solid"
+        class="property-booking-demo__add rv-btn-solid"
         aria-label="New booking"
         title="New booking"
         :disabled="!state.ready || !state.propertyCount"
@@ -21,9 +21,8 @@
       <div class="property-booking-demo__range">
         <CalendarNavigator
           :value="state.start"
-          :today="today"
-          :step-days="7"
-          @change="navigate"
+          :today="model.todayDate"
+          @change="model.navigateTo($event)"
         />
         <label
           >From
@@ -155,29 +154,15 @@ import { CalendarNavigator, DateTimeField, Dropdown } from '@revolist/ui/vue';
 import { vRvControl } from '@revolist/ui/vue-control';
 import '@revolist/ui/styles.css';
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
-import {
-  diffInCalendarDays,
-  formatIsoDateInTimeZone,
-} from '@revolist/revogrid-pro';
 import RevoGrid from '@revolist/vue3-datagrid';
 import { currentTheme, observeCurrentTheme } from '../../shared/theme';
 import { createPropertyBookingDemo, propertyBookingPlugins } from './demo';
-import {
-  bookingColors,
-  bookingStatuses,
-  bookingFilterDropdowns,
-  bookingTimeZone,
-} from './data';
+import { bookingColors, bookingStatuses, bookingFilterDropdowns } from './data';
 import { bookingIcons } from './icons';
 import './styles.scss';
 const isDark = ref(currentTheme().isDark());
 let stopTheme: (() => void) | undefined;
 const model = createPropertyBookingDemo();
-const today = formatIsoDateInTimeZone(new Date(), bookingTimeZone);
-function navigate(value: string) {
-  if (value === today) model.today();
-  else model.navigate(diffInCalendarDays(state.value.start, value));
-}
 const state = shallowRef(model.state);
 const plugins = [...propertyBookingPlugins];
 const gridRef = ref<{ $el: HTMLRevoGridElement } | null>(null);

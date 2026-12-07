@@ -3,7 +3,11 @@ import {
   ButtonControl as UiButton,
   Input as UiInput,
 } from '@revolist/ui/react-control';
-import { DateTimeField, Dropdown as UiDropdown } from '@revolist/ui/react';
+import {
+  CalendarNavigator,
+  DateTimeField,
+  Dropdown as UiDropdown,
+} from '@revolist/ui/react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
 import { currentTheme } from '../../shared/theme';
@@ -44,7 +48,7 @@ export default function PropertyBooking(_props: { rows?: any[] }) {
     >
       <div className="property-booking-demo__toolbar">
         <UiButton
-          className="rv-btn-solid"
+          className="property-booking-demo__add rv-btn-solid"
           aria-label="New booking"
           title="New booking"
           disabled={!state.ready || !state.propertyCount}
@@ -53,23 +57,11 @@ export default function PropertyBooking(_props: { rows?: any[] }) {
           {icon('add')}
         </UiButton>
         <div className="property-booking-demo__range">
-          <UiButton className="rv-btn" onClick={() => model.today()}>
-            {icon('today')}Today
-          </UiButton>
-          <UiButton
-            className="rv-btn"
-            aria-label="Previous week"
-            onClick={() => model.navigate(-7)}
-          >
-            {icon('previous')}
-          </UiButton>
-          <UiButton
-            className="rv-btn"
-            aria-label="Next week"
-            onClick={() => model.navigate(7)}
-          >
-            {icon('next')}
-          </UiButton>
+          <CalendarNavigator
+            value={state.start}
+            today={model.todayDate}
+            onChange={(date) => model.navigateTo(date)}
+          />
           <label>
             From{' '}
             <DateTimeField

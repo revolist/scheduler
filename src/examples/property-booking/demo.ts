@@ -50,6 +50,7 @@ export interface BookingDemoState {
 /** In-memory application state and Scheduler lifecycle for every framework. */
 export function createPropertyBookingDemo() {
   const resources = createProperties();
+  const todayDate = formatIsoDateInTimeZone(new Date(), bookingTimeZone);
   const filterDialogId = createControlId('property-booking-filter');
   const columns: EventSchedulerResourceColumn[] = [
     { prop: 'resourceLabel', name: 'Property', size: 280 },
@@ -198,6 +199,7 @@ export function createPropertyBookingDemo() {
     resources,
     availability,
     columns,
+    todayDate,
     get state() {
       return snapshot();
     },
@@ -276,6 +278,13 @@ export function createPropertyBookingDemo() {
     },
     navigate(days: number) {
       this.setRange(addDays(start, days), addDays(end, days));
+    },
+    navigateTo(date: string) {
+      if (date === todayDate) {
+        this.today();
+      } else {
+        this.navigate(diffInCalendarDays(start, date));
+      }
     },
     today() {
       rangeStart = start = formatIsoDateInTimeZone(new Date(), bookingTimeZone);
