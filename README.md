@@ -107,6 +107,11 @@ other framework entry points linked in the table above. You can also open the
 [hosted Scheduler example](https://scheduler.rv-grid.com/demo/) without running
 the repository.
 
+## Example sources
+
+- [Studio Launch Planner](./src/examples/studio-launch-planner/) supports day,
+  week, and month planning with team filters and editable event cards.
+
 ## Resources
 
 - [Scheduler documentation](https://pro.rv-grid.com/guides/event-scheduler/)

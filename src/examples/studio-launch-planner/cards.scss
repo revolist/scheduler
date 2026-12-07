@@ -1,0 +1,567 @@
+.project-timeline .project-timeline-card {
+  --card-inset-top: 31px;
+  --card-accent: var(--event-scheduler-event-color, #7060d7);
+  --card-fill-base: color-mix(in srgb, var(--card-accent) 40%, #101018);
+  --card-fill-end: color-mix(in srgb, var(--card-accent) 65%, #e0dd8c);
+  --card-fill-middle: color-mix(
+    in oklab,
+    var(--card-fill-base),
+    var(--card-fill-end) 20%
+  );
+  --card-fill-late: color-mix(
+    in oklab,
+    var(--card-fill-middle),
+    var(--card-fill-end) 45%
+  );
+  --card-assign-space: 0px;
+  --card-shadow:
+    0 0 0 1px color-mix(in srgb, var(--timeline-muted) 13%, transparent),
+    0 8px 16px -12px var(--timeline-shadow), 0 2px 6px rgb(45 37 75 / 4%);
+  --event-scheduler-event-selected-shadow: none;
+  --event-scheduler-event-border-radius: 8px;
+
+  container-type: inline-size;
+  transition: filter var(--timeline-card-interaction-duration) ease-out;
+
+  @supports (color: oklch(from red min(l, 0.5) c h)) {
+    --card-fill-base: oklch(from var(--card-accent) min(l, 0.5) c h);
+    --card-fill-end: oklch(
+      from var(--card-accent) 0.8 min(c, 0.16) calc(h - 30)
+    );
+  }
+
+  .event-scheduler-event__button {
+    inset: var(--card-inset-top) 2px 0;
+    width: auto;
+    height: auto;
+    align-items: stretch;
+    border: 0;
+    border-radius: var(--event-scheduler-event-border-radius);
+    background: transparent;
+    box-shadow: none;
+    color: var(--timeline-ink);
+    text-shadow: none;
+    overflow: visible;
+
+    // Keep the lifted top edge within the button's stationary hit area.
+    &::before {
+      position: absolute;
+      inset: var(--timeline-card-hover-lift) 0 auto;
+      height: calc(-1 * var(--timeline-card-hover-lift));
+      content: '';
+    }
+
+    &::after {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow:
+        inset 0 0 0 2px var(--card-edge-accent, transparent),
+        inset 0 0 0 1px var(--timeline-rule);
+      pointer-events: none;
+      translate: 0 var(--card-lift, 0px);
+      transition:
+        box-shadow var(--timeline-card-interaction-duration) ease-out,
+        translate var(--timeline-card-interaction-duration) ease-out;
+      content: '';
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  &:hover {
+    --card-edge-accent: var(--card-accent);
+    --card-lift: var(--timeline-card-hover-lift);
+  }
+
+  &.event-scheduler-event--horizontal .event-scheduler-event__content-dock {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .event-scheduler-event__content {
+    display: flex;
+    width: 100%;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+  }
+
+  &.event-scheduler-event--horizontal .event-scheduler-event__resize {
+    cursor: ew-resize;
+    top: calc((100% + var(--card-inset-top)) / 2);
+    bottom: auto;
+    width: 10px;
+    height: calc(100% - var(--card-inset-top));
+    transform: translateY(-50%);
+
+    &::after {
+      box-sizing: border-box;
+      flex: none;
+      width: 12px;
+      height: 22px;
+      border: 1px solid var(--timeline-control-border);
+      border-radius: 6px;
+      background:
+        linear-gradient(
+            to right,
+            currentColor 0 1px,
+            transparent 1px 3px,
+            currentColor 3px 4px
+          )
+          center / 4px 8px no-repeat,
+        var(--timeline-panel);
+      box-shadow: 0 2px 6px var(--timeline-shadow);
+      color: var(--timeline-ink);
+      translate: 0 var(--card-lift, 0px);
+      transition:
+        opacity var(--timeline-card-interaction-duration) ease-out,
+        translate var(--timeline-card-interaction-duration) ease-out;
+    }
+  }
+
+  &.event-scheduler-event--horizontal:is(
+      :hover,
+      :focus-within,
+      .event-scheduler-event--selected
+    )
+    .event-scheduler-event__resize::after {
+    opacity: 1;
+  }
+
+  .event-scheduler-event__resize--timeline-start {
+    left: -4px;
+  }
+
+  .event-scheduler-event__resize--timeline-end {
+    right: -4px;
+  }
+}
+
+.project-timeline
+  revo-grid.project-timeline__grid
+  .project-timeline-card.event-scheduler-event--horizontal:not(
+    .event-scheduler-event--readonly
+  ):hover {
+  transform: none;
+}
+
+.project-timeline .project-timeline-card--blue {
+  --card-fill-middle: #996ec9;
+  --card-fill-late: #e994b4;
+  --card-fill-end: #f5ca7a;
+}
+
+.project-timeline .project-timeline-card--orange {
+  --card-fill-base: color-mix(in srgb, var(--card-accent), #ff9026 60%);
+  --card-fill-middle: #ffa034;
+  --card-fill-late: #ffbb4e;
+  --card-fill-end: #ffda7d;
+  --card-fill-ink: #301a0a;
+  --card-fill-secondary-ink: #503018;
+  --card-fill-initials: color-mix(in srgb, var(--card-fill-base), white 30%);
+}
+
+.project-timeline__origin {
+  display: none;
+  z-index: 3;
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed var(--timeline-ghost);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--timeline-accent) 8%, transparent);
+  pointer-events: none;
+}
+
+.project-timeline__grid:has(.event-scheduler-event--interaction-preview)
+  .project-timeline__origin {
+  display: block;
+}
+
+.project-timeline-card:not(.event-scheduler-event--interaction-preview):not(
+    .event-scheduler-event--create-preview
+  )
+  .project-timeline-card__more {
+  pointer-events: auto;
+}
+
+.project-timeline-card__layout {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  padding-block: 0;
+  padding-inline: 22px calc(41px + var(--card-assign-space));
+  border-radius: var(--event-scheduler-event-border-radius);
+  background: var(--timeline-panel);
+  box-shadow: var(--card-shadow);
+  translate: 0 var(--card-lift, 0px);
+  transition: translate var(--timeline-card-interaction-duration) ease-out;
+
+  &::before {
+    position: absolute;
+    inset-block: 25%;
+    inset-inline-start: 11px;
+    width: 3px;
+    border-radius: 4px;
+    background: var(--card-accent);
+    content: '';
+  }
+}
+
+.project-timeline-card__copy {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 3px;
+}
+
+.project-timeline-card__heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.project-timeline-card__done {
+  width: 10px;
+  height: 10px;
+  color: var(--timeline-muted);
+}
+
+.project-timeline-card__title,
+.project-timeline-card__detail > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-timeline-card__title {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.project-timeline-card__initials {
+  display: none;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.project-timeline-card__detail {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  color: var(--timeline-muted);
+  font-size: 12px;
+}
+
+.project-timeline-card__branch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  align-self: flex-start;
+  border: solid currentColor;
+  border-width: 0 0 1px 1px;
+  border-bottom-left-radius: 6px;
+  opacity: 0.4;
+}
+
+.project-timeline__people {
+  display: flex;
+  align-items: center;
+  padding-inline-start: 5px;
+
+  img {
+    margin-inline-start: -7px;
+  }
+}
+
+.project-timeline-card__actions {
+  display: contents;
+}
+
+.project-timeline-card__more {
+  display: grid;
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc((100% + var(--card-inset-top)) / 2);
+  inset-inline-end: 11px;
+  width: 24px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border-inline-start: 1px solid var(--timeline-rule);
+  color: var(--timeline-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+  translate: 0 var(--card-lift, 0px);
+  transition: translate var(--timeline-card-interaction-duration) ease-out;
+
+  .project-timeline-icon {
+    position: relative;
+    width: 10px;
+  }
+}
+
+.project-timeline button.project-timeline-card__assign {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc((100% + var(--card-inset-top)) / 2);
+  inset-inline-end: 40px;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  border-color: currentColor;
+  background: var(--timeline-panel);
+  color: var(--timeline-muted);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  translate: 0 var(--card-lift, 0px);
+  scale: 0.9;
+  transition:
+    opacity var(--timeline-card-interaction-duration) ease-out,
+    scale var(--timeline-card-interaction-duration) ease-out,
+    translate var(--timeline-card-interaction-duration) ease-out,
+    visibility 0s linear var(--timeline-card-interaction-duration);
+
+  .project-timeline-icon {
+    width: 9px;
+    height: 9px;
+  }
+}
+
+.project-timeline
+  .project-timeline-card:has(.project-timeline-card__assign):is(
+    :hover,
+    .event-scheduler-event--selected,
+    :has(> .event-scheduler-event__button:focus-visible),
+    :has(.project-timeline-card__assign:is(:focus, [aria-expanded='true']))
+  ) {
+  --card-assign-space: 28px;
+
+  .project-timeline-card__assign {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    scale: 1;
+    transition-delay: 0s;
+  }
+}
+
+.project-timeline .project-timeline-card {
+  &:has(.event-scheduler-event__button:focus-visible),
+  &.event-scheduler-event--selected,
+  &.event-scheduler-event--interaction-preview {
+    --card-initials-bg: var(
+      --card-fill-initials,
+      color-mix(in srgb, var(--card-fill-base) 85%, black)
+    );
+
+    .event-scheduler-event__button {
+      color: var(--card-fill-ink, #fff);
+    }
+
+    .project-timeline-card__layout {
+      background-color: var(--card-fill-base);
+    }
+
+    .project-timeline-card__layout::after {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: var(--event-scheduler-event-border-radius);
+      background: linear-gradient(
+        var(--card-fill-direction, to right),
+        var(--card-fill-base),
+        var(--card-fill-base) var(--timeline-selection-transition-start),
+        var(--timeline-selection-middle-color, var(--card-fill-middle))
+          var(--timeline-selection-midpoint),
+        var(--timeline-selection-late-color, var(--card-fill-late))
+          var(--timeline-selection-late-stop),
+        var(--timeline-selection-end-color, var(--card-fill-end))
+          var(--timeline-selection-endpoint)
+      );
+      animation: project-timeline-gradient-in var(--timeline-card-fill-duration)
+        ease both;
+      content: '';
+    }
+
+    .project-timeline-card__layout::before {
+      opacity: 0;
+    }
+
+    .project-timeline-card__detail,
+    .project-timeline-card__done {
+      color: var(--card-fill-secondary-ink, #f5f2ff);
+    }
+
+    .project-timeline-card__more {
+      border-inline-start-color: transparent;
+      color: #232329;
+
+      &::before {
+        position: absolute;
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        background: #fff;
+        content: '';
+      }
+    }
+  }
+}
+
+@keyframes project-timeline-gradient-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@container (max-width: 230px) {
+  .project-timeline-card__layout .project-timeline__people {
+    display: none;
+  }
+}
+
+@container (max-width: 125px) {
+  .project-timeline-card__layout {
+    gap: 2px;
+    padding-inline: 13px calc(33px + var(--card-assign-space));
+
+    &::before {
+      inset-inline-start: 5px;
+      width: 2px;
+    }
+  }
+
+  .project-timeline-card__detail {
+    display: none;
+  }
+
+  .project-timeline-card__more {
+    inset-inline-end: 9px;
+  }
+}
+
+@container (max-width: 70px) {
+  .project-timeline-card__layout {
+    --card-fill-direction: to bottom;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 24px;
+    justify-items: center;
+    gap: 2px;
+    padding: 3px 1px 5px;
+
+    &::before {
+      inset-block: auto 3px;
+      inset-inline: 0;
+      width: min(14px, 50%);
+      height: 2px;
+      margin-inline: auto;
+    }
+  }
+
+  .project-timeline-card__copy {
+    max-width: 100%;
+  }
+
+  .project-timeline-card__heading {
+    gap: 2px;
+    padding: 1px 3px;
+    border-radius: 4px;
+    background: var(
+      --card-initials-bg,
+      color-mix(in srgb, var(--card-accent) 13%, var(--timeline-panel))
+    );
+  }
+
+  .project-timeline-card__title {
+    display: none;
+  }
+
+  .project-timeline-card__initials {
+    display: block;
+  }
+
+  .project-timeline-card__done {
+    width: 8px;
+    height: 8px;
+  }
+
+  .project-timeline-card__more {
+    inset-block: auto 5px;
+    inset-inline: 0;
+    width: min(24px, 100%);
+    height: 24px;
+    margin-inline: auto;
+    border: 0;
+    transform: none;
+  }
+}
+
+@container (min-width: 46px) and (max-width: 70px) {
+  .project-timeline button.project-timeline-card__assign {
+    inset-block-start: calc((100% + var(--card-inset-top)) / 2 - 25px);
+    inset-inline-end: 4px;
+    transform: none;
+  }
+
+  .project-timeline-card:has(.project-timeline-card__assign) {
+    .project-timeline-card__layout {
+      grid-template-columns: minmax(0, 1fr) 24px;
+      grid-template-rows: 24px 24px;
+      align-content: center;
+      padding-block: 0;
+    }
+
+    .project-timeline-card__copy {
+      grid-row: span 2;
+    }
+
+    .project-timeline-card__heading {
+      padding-inline: 1px;
+    }
+
+    .project-timeline-card__more {
+      inset-block: calc((100% + var(--card-inset-top)) / 2) auto;
+      inset-inline: auto 3px;
+    }
+  }
+}
+
+@container (max-width: 45px) {
+  .project-timeline button.project-timeline-card__assign {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-timeline
+    .project-timeline-card
+    .event-scheduler-event__resize::after {
+    transition: none;
+  }
+}
