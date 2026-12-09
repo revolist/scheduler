@@ -1,6 +1,9 @@
+import { mountGridControl } from '@revolist/revogrid';
 import { defineCustomElements } from '@revolist/revogrid/loader';
 import { EventSchedulerPlugin } from '@revolist/scheduler';
 import { createProjectTimeline } from './demo';
+import { mountTimelineToolbar } from './toolbar';
+import { timelineLabels } from './labels';
 import './styles.scss';
 import './cards.scss';
 
@@ -24,10 +27,17 @@ export function load(parentSelector: string, _rows: unknown[] = []) {
   view.append(toolbar, schedule);
   parent.append(view);
   grid.source = model.events;
-  model.connect(grid, toolbar);
+  const controls = mountTimelineToolbar(toolbar, timelineLabels, 'en-GB', {
+    set: (patch) => controls.update(model.setToolbar(patch)),
+    step: (direction) => controls.update(model.step(direction)),
+    goTo: (date) => controls.update(model.goTo(date)),
+  });
+  controls.update(model.toolbarState());
+  const disposeGrid = mountGridControl(toolbar, grid, model.mountGridEffects);
 
   return () => {
-    model.destroy();
+    disposeGrid();
+    controls.destroy();
     view.remove();
   };
 }

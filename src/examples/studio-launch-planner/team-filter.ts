@@ -1,6 +1,7 @@
 import { h } from 'preact';
 import { createControl } from '@revolist/ui/control-presentation';
 import { MultiSelect } from '@revolist/ui/preact';
+import { TooltipController } from '@revolist/ui/surfaces';
 import { renderPreactInto } from '@revolist/ui/preact-mount';
 import { iconMask, portraits } from './assets';
 import { team, teammateKey } from './data';
@@ -36,7 +37,6 @@ export function mountTeamFilter(
       class: 'project-timeline__control project-timeline__member',
       unstyled: true,
       'aria-label': name,
-      title: name,
       onClick: () =>
         set(
           selected.includes(value)
@@ -53,6 +53,7 @@ export function mountTeamFilter(
   });
   const picker = doc.createElement('div');
   root.append(...buttons, picker);
+  const disposeTooltips = bindTeamTooltips(root);
 
   return {
     root,
@@ -65,6 +66,7 @@ export function mountTeamFilter(
       renderPreactInto(picker, renderFilter(labels, people, set));
     },
     destroy() {
+      disposeTooltips();
       renderPreactInto(picker, null);
     },
   };
@@ -84,7 +86,6 @@ function renderFilter(
       nativeTabNavigation: true,
       topLayer: true,
     },
-    triggerAttributes: { title: labels.filterTeam },
     renderSelectedValue: () =>
       h('span', {
         class: 'project-timeline-icon',
@@ -93,5 +94,15 @@ function renderFilter(
       }),
     renderOption: (_, option) => teammateLabel(option.label, option.avatarUrl),
     onChange: (value) => set(Array.isArray(value) ? value : [value]),
+  });
+}
+
+export function bindTeamTooltips(host: HTMLElement) {
+  return new TooltipController().bind(host, '', {
+    filter:
+      '.project-timeline__member, .project-timeline__team-picker .dropdown-trigger',
+    renderContent: ({ target }) => target.getAttribute('aria-label') ?? '',
+    delay: 350,
+    side: 'bottom',
   });
 }

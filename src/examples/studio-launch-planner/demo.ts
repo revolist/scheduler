@@ -1,3 +1,4 @@
+import { announcePopupOpen } from '@revolist/revogrid-pro';
 import { mountAssignments } from './assignments';
 import { bindMovementOrigin } from './movement';
 import type { ISODateString } from '@revolist/ui/dates';
@@ -23,8 +24,10 @@ import {
 } from './data';
 import { timelineLabels, type TimelineLabels } from './labels';
 import { teammateOptions } from './team-filter';
-import { mountTimelineToolbar, type TimelineToolbarState } from './toolbar';
+import type { TimelineToolbarState } from './toolbar';
 import { resetCalendarViewport } from './viewport';
+
+type TimelineEvents = readonly ReturnType<typeof createEvents>[number][];
 
 type Preferences = Omit<TimelineToolbarState, 'range' | 'anchor'>;
 
@@ -37,11 +40,18 @@ export function createProjectTimeline(
 
 class ProjectTimeline {
   readonly columns;
-  readonly config: EventSchedulerConfig;
-  readonly resources = workstreams;
+  private currentConfig: EventSchedulerConfig;
+
+  get config() {
+    return this.currentConfig;
+  }
+
+  get resources() {
+    return this.state.sort === 'project' ? workstreams : this.sortedWorkstreams;
+  }
   readonly events = createEvents();
 
-  private currentEvents: readonly (typeof this.events)[number][] = this.events;
+  private currentEvents: TimelineEvents = this.events;
   private readonly calendar;
   private readonly customization: EventSchedulerConfig['customization'];
   private readonly editorOptions: EventSchedulerConfig['eventEditorOptions'];
@@ -106,10 +116,10 @@ class ProjectTimeline {
         labels,
       }),
     };
-    this.config = this.configuration();
+    this.currentConfig = this.configuration();
   }
 
-  connect(grid: HTMLRevoGridElement, host: HTMLElement) {
+  mountGridEffects = (overlayHost: HTMLElement, grid: HTMLRevoGridElement) => {
     this.destroy();
     this.grid = grid;
     this.lifetime = new AbortController();
@@ -126,39 +136,39 @@ class ProjectTimeline {
     if (typeof grid.getPlugins === 'function') {
       void this.eventPreview.connect(grid);
     }
-    const goTo = (date: ISODateString) => {
-      this.anchor = date;
-      this.publish(true);
-      toolbar.update(this.toolbarState());
-    };
     this.assign = mountAssignments(
-      host,
+      overlayHost,
       () => this.scheduler(),
       this.labels,
       signal,
+      this.announcePopup,
     );
-    const toolbar = mountTimelineToolbar(host, this.labels, this.locale, {
-      set: (patch) => {
-        this.setPreferences(patch);
-        toolbar.update(this.toolbarState());
-      },
-      step: (direction) =>
-        goTo(changePeriod(this.anchor, this.state.scale, direction)),
-      goTo,
-    });
     bindMovementOrigin(grid, signal);
     this.observeGrid(grid, signal);
-    signal.addEventListener(
-      'abort',
-      () => {
-        toolbar.destroy();
-      },
-      { once: true },
-    );
-    toolbar.update(this.toolbarState());
-  }
+    return this.destroy;
+  };
 
-  destroy = () => {
+  goTo = (date: ISODateString | undefined) => {
+    if (date) {
+      this.anchor = date;
+      this.publish(true);
+    }
+    return this.toolbarState();
+  };
+
+  step = (direction: -1 | 1) =>
+    this.goTo(changePeriod(this.anchor, this.state.scale, direction));
+
+  setToolbar = (patch: Partial<Preferences>) => {
+    this.setPreferences(patch);
+    return this.toolbarState();
+  };
+
+  private announcePopup = () => {
+    if (this.grid) announcePopupOpen(this.grid, this);
+  };
+
+  private destroy = () => {
     this.eventPreview.destroy();
     this.lifetime?.abort();
     this.lifetime = undefined;
@@ -209,6 +219,7 @@ class ProjectTimeline {
         }
       },
       labels: { resourceField: this.labels.workstream },
+      eventEditor: this.announcePopup,
       eventEditorOptions: this.editorOptions,
       eventEditorStatusOptions: statuses.map((value) => ({
         value,
@@ -226,7 +237,7 @@ class ProjectTimeline {
     };
   }
 
-  private trackEvents = ({ events }: { events: typeof this.currentEvents }) => {
+  private trackEvents = ({ events }: { events: TimelineEvents }) => {
     this.currentEvents = events;
   };
 
@@ -273,7 +284,7 @@ class ProjectTimeline {
     signal.addEventListener('abort', () => resize.disconnect(), { once: true });
   }
 
-  private toolbarState(): TimelineToolbarState {
+  toolbarState(): TimelineToolbarState {
     return {
       ...this.state,
       anchor: this.anchor,
@@ -285,8 +296,7 @@ class ProjectTimeline {
     const { sort: previousSort, scale: previousScale } = this.state;
     this.state = { ...this.state, ...patch };
     if (this.grid && this.state.sort !== previousSort) {
-      this.grid.eventSchedulerResources =
-        this.state.sort === 'project' ? this.resources : this.sortedWorkstreams;
+      this.grid.eventSchedulerResources = this.resources;
       return;
     }
     this.publish(this.state.scale !== previousScale);
@@ -327,6 +337,7 @@ class ProjectTimeline {
   }
 
   private publish(resetViewport = false) {
+    this.currentConfig = this.configuration();
     const grid = this.grid;
     if (!grid) {
       return;
@@ -334,6 +345,6 @@ class ProjectTimeline {
     if (resetViewport) {
       this.resetViewportAfterColumns(grid);
     }
-    grid.eventScheduler = this.configuration();
+    grid.eventScheduler = this.config;
   }
 }

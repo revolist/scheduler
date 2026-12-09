@@ -16,6 +16,7 @@ export function mountAssignments(
   getScheduler: () => Promise<EventSchedulerPlugin | undefined>,
   labels: TimelineLabels,
   signal: AbortSignal,
+  onOpen: () => void,
 ) {
   let latest: symbol | undefined;
   let active:
@@ -42,6 +43,7 @@ export function mountAssignments(
     ) {
       return;
     }
+    onOpen();
     const close = showAssignments({
       host,
       anchor,

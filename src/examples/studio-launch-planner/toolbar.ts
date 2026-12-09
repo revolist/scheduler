@@ -23,7 +23,7 @@ export type TimelineToolbarState = {
   people: string[];
 };
 
-type ToolbarActions = {
+export type ToolbarActions = {
   set: (patch: Partial<TimelineToolbarState>) => void;
   step: (direction: -1 | 1) => void;
   goTo: (date: ISODateString) => void;
@@ -102,16 +102,7 @@ function mountSortAndFilter(
 ) {
   const sort = doc.createElement('div');
   const filter = doc.createElement('div');
-  const sortOptions: { value: TimelineToolbarState['sort']; label: string }[] =
-    [
-      { value: 'project', label: labels.projectOrder },
-      { value: 'workstream', label: labels.workstreamOrder },
-    ];
-  const categoryOptions = categories.map((value) => ({
-    value,
-    label: labels.categories[value],
-  }));
-  const dropdownConfig = { nativeTabNavigation: true, topLayer: true };
+  const options = timelineToolbarOptions(labels);
   return {
     elements: [sort, filter],
     destroy() {
@@ -122,9 +113,9 @@ function mountSortAndFilter(
       renderPreactInto(
         sort,
         h(Dropdown<TimelineToolbarState['sort']>, {
-          source: sortOptions,
+          source: options.sorts,
           value: state.sort,
-          config: { ...dropdownConfig, ariaLabel: labels.sort },
+          config: options.sortConfig,
           onChange: (value) => {
             if (!Array.isArray(value)) {
               set({ sort: value });
@@ -137,14 +128,10 @@ function mountSortAndFilter(
         h(MultiSelect<string>, {
           className: 'project-timeline__category-picker',
           style: { '--icon': iconMask('filter') },
-          source: categoryOptions,
+          source: options.categories,
           value: state.categories,
           placeholder: labels.filter,
-          config: {
-            ...dropdownConfig,
-            ariaLabel: labels.filter,
-            selectedDisplay: 'count',
-          },
+          config: options.categoryConfig,
           onChange: (value) =>
             set({ categories: Array.isArray(value) ? value : [value] }),
         }),
@@ -201,13 +188,7 @@ function mountNavigation(
               actions.goTo(date);
             }
           },
-          renderTrigger: ({ children: _date, ...trigger }) =>
-            renderControl(
-              h,
-              'button',
-              { ...trigger, class: 'project-timeline__range rv-btn-ghost' },
-              h('span', { 'aria-live': 'polite' }, range),
-            ),
+          renderTrigger: (props) => renderTimelineDateTrigger(range, props),
         }),
       );
     },
@@ -254,4 +235,55 @@ function element<K extends keyof HTMLElementTagNameMap>(
   const node = doc.createElement(name);
   node.className = className;
   return node;
+}
+
+export function timelineToolbarOptions(labels: TimelineLabels) {
+  const dropdown = { nativeTabNavigation: true, topLayer: true };
+  return {
+    scales: scales.map((value) => ({ value, label: labels[value] })),
+    sorts: [
+      { value: 'project' as const, label: labels.projectOrder },
+      { value: 'workstream' as const, label: labels.workstreamOrder },
+    ],
+    categories: categories.map((value) => ({
+      value,
+      label: labels.categories[value],
+    })),
+    sortConfig: { ...dropdown, ariaLabel: labels.sort },
+    categoryConfig: {
+      ...dropdown,
+      ariaLabel: labels.filter,
+      selectedDisplay: 'count' as const,
+    },
+    teamConfig: { ...dropdown, ariaLabel: labels.filterTeam },
+  };
+}
+
+export function toggleTeammate(people: string[], person: string) {
+  return people.includes(person)
+    ? people.filter((value) => value !== person)
+    : [...people, person];
+}
+
+export function selectedStrings(value: unknown): string[] {
+  return (Array.isArray(value) ? value : [value]).filter(
+    (item): item is string => typeof item === 'string',
+  );
+}
+
+export function renderTimelineDateTrigger(
+  range: string,
+  {
+    children: _date,
+    ...trigger
+  }: Parameters<
+    NonNullable<Parameters<typeof DatePicker>[0]['renderTrigger']>
+  >[0],
+) {
+  return renderControl(
+    h,
+    'button',
+    { ...trigger, class: 'project-timeline__range rv-btn-ghost' },
+    h('span', { 'aria-live': 'polite' }, range),
+  );
 }
